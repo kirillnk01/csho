@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutId="tomorrow"
+        android:shortcutLongLabel="@string/shortcut_tomorrow"
+        android:shortcutShortLabel="@string/shortcut_tomorrow">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="csho://schedule?day=1"
+            android:targetClass="ru.csho.diary.MainActivity"
+            android:targetPackage="ru.csho.diary" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutId="grades"
+        android:shortcutLongLabel="@string/shortcut_grades"
+        android:shortcutShortLabel="@string/shortcut_grades">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="csho://grades"
+            android:targetClass="ru.csho.diary.MainActivity"
+            android:targetPackage="ru.csho.diary" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutId="calculator"
+        android:shortcutLongLabel="@string/shortcut_calculator"
+        android:shortcutShortLabel="@string/shortcut_calculator">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="csho://tools/calculator"
+            android:targetClass="ru.csho.diary.MainActivity"
+            android:targetPackage="ru.csho.diary" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,3089 @@
+{
+  "_comment": "Локальные демо-данные. Даты с префиксом @ — смещение в днях от сегодня.",
+  "login": {
+    "message": "OK",
+    "system": true,
+    "success": true,
+    "data": {
+      "LOGIN": "000-000-001 12",
+      "SURNAME": "Демин",
+      "NAME": "Алексей",
+      "SECONDNAME": "Сергеевич",
+      "EMAIL": "demo@example.org",
+      "CONFIRMATION": "",
+      "CONFIRM_EXPIRATION": "",
+      "SESSION_ID": "demo-session",
+      "SCHOOLS": [
+        {
+          "ROLES": [
+            "УЧЕНИК"
+          ],
+          "SCHOOL": {
+            "SYS_GUID": "demo-school",
+            "ID": 1,
+            "NAME": "Демонстрационная школа",
+            "SHORT_NAME": "Демо-школа"
+          },
+          "PARTICIPANT": {
+            "SYS_GUID": "demo-student-001",
+            "SURNAME": "Демин",
+            "NAME": "Алексей",
+            "SECONDNAME": "Сергеевич",
+            "SEX": "М",
+            "GRADE": {
+              "SYS_GUID": "demo-grade-8a",
+              "NAME": "8 А",
+              "SCHOOL": {
+                "SYS_GUID": "demo-school",
+                "ID": 1,
+                "NAME": "Демонстрационная школа",
+                "SHORT_NAME": "Демо-школа"
+              }
+            }
+          },
+          "TEACHER": null,
+          "PARENT": null,
+          "USER_PARTICIPANTS": []
+        }
+      ]
+    }
+  },
+  "diaryday": {
+    "-14": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-14",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Квадратные уравнения",
+        "HOMEWORK": "№ 245–248, стр. 112",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--14-0",
+            "SHORT_NAME": "5",
+            "LONG_NAME": "Контрольная работа",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-14",
+            "VALUE": 5,
+            "WEIGHT": 2.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-14",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Правописание НЕ и НИ",
+        "HOMEWORK": "Упр. 160, выучить правило",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-14",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Н. В. Гоголь «Ревизор»",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-14",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Работа и мощность тока",
+        "HOMEWORK": "§ 15, конспект",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-14",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Решение задач на растворы",
+        "HOMEWORK": "Подготовиться к практической",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-14",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Клеточное строение",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-13": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-13",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "М. Ю. Лермонтов «Герой нашего времени»",
+        "HOMEWORK": "Выписать цитаты",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-13",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Последовательное соединение",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-13",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Соли",
+        "HOMEWORK": "§ 11, вопросы",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-13",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Экосистемы",
+        "HOMEWORK": "Составить схему обмена веществ",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-13",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Россия в XIX веке",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-13",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Conditionals",
+        "HOMEWORK": "Learn the rule, ex. 7",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-12": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-12",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Кислоты и основания",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-12",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Кровообращение",
+        "HOMEWORK": "§ 17, конспект",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-12",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Внешняя политика",
+        "HOMEWORK": "Выписать реформы",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-12",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Present Perfect",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-12",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Циклы в Python",
+        "HOMEWORK": "Задачи 1–3",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [
+          {
+            "SYS_GUID": "demo-abs--12-4",
+            "SHORT_NAME": "Н",
+            "LONG_NAME": "Пропуск",
+            "GRADE_TYPE_NAME": "",
+            "DATE": "@-12",
+            "VALUE": 0,
+            "WEIGHT": 1.0
+          }
+        ],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-12",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Природные зоны",
+        "HOMEWORK": "Заполнить таблицу",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--12-5",
+            "SHORT_NAME": "4",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-12",
+            "VALUE": 4,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-11": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-11",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Культура XIX века",
+        "HOMEWORK": "§ 10, вопросы 1–6",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-11",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Writing an email",
+        "HOMEWORK": "Prepare a dialogue",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-11",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Алгоритмы и блок-схемы",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-11",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Население России",
+        "HOMEWORK": "§ 12, вопросы",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-11",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Функция y = ax²",
+        "HOMEWORK": "Построить график функции",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--11-4",
+            "SHORT_NAME": "4",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-11",
+            "VALUE": 4,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-11",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Вводные слова",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-10": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-10",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Безопасность в сети",
+        "HOMEWORK": "Подготовить проект",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-10",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Климатические пояса",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-10",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Теорема Виета",
+        "HOMEWORK": "Повторить формулы, № 251",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-10",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Сложноподчинённое предложение",
+        "HOMEWORK": "Написать сочинение-миниатюру",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--10-3",
+            "SHORT_NAME": "4",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-10",
+            "VALUE": 4,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-10",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Лирика Ф. И. Тютчева",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-10",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Магнитное поле",
+        "HOMEWORK": "Решить задачи на мощность",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-7": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-7",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Квадратные уравнения",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-7",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Правописание НЕ и НИ",
+        "HOMEWORK": "Упр. 160, выучить правило",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-7",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Н. В. Гоголь «Ревизор»",
+        "HOMEWORK": "Подготовить пересказ",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--7-2",
+            "SHORT_NAME": "4",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-7",
+            "VALUE": 4,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-7",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Работа и мощность тока",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-7",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Решение задач на растворы",
+        "HOMEWORK": "Подготовиться к практической",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-7",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Клеточное строение",
+        "HOMEWORK": "§ 14, заполнить таблицу",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-6": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-6",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "М. Ю. Лермонтов «Герой нашего времени»",
+        "HOMEWORK": "Выписать цитаты",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-6",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Последовательное соединение",
+        "HOMEWORK": "Лабораторная: собрать схему",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--6-1",
+            "SHORT_NAME": "4",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-6",
+            "VALUE": 4,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-6",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Соли",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-6",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Экосистемы",
+        "HOMEWORK": "Составить схему обмена веществ",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-6",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Россия в XIX веке",
+        "HOMEWORK": "§ 8, даты и термины",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-6",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Conditionals",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-5": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-5",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Кислоты и основания",
+        "HOMEWORK": "Составить уравнения реакций",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--5-0",
+            "SHORT_NAME": "4",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-5",
+            "VALUE": 4,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-5",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Кровообращение",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-5",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Внешняя политика",
+        "HOMEWORK": "Выписать реформы",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-5",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Present Perfect",
+        "HOMEWORK": "Ex. 4, p. 56",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-5",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Циклы в Python",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-5",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Природные зоны",
+        "HOMEWORK": "Заполнить таблицу",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-4": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-4",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Культура XIX века",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-4",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Writing an email",
+        "HOMEWORK": "Prepare a dialogue",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-4",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Алгоритмы и блок-схемы",
+        "HOMEWORK": "Написать программу с циклом",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-4",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Население России",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-4",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Функция y = ax²",
+        "HOMEWORK": "Построить график функции",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-4",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Вводные слова",
+        "HOMEWORK": "Упр. 168",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "-3": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@-3",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Безопасность в сети",
+        "HOMEWORK": "Подготовить проект",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@-3",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Климатические пояса",
+        "HOMEWORK": "Нанести на карту пояса",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@-3",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Теорема Виета",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@-3",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Сложноподчинённое предложение",
+        "HOMEWORK": "Написать сочинение-миниатюру",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@-3",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Лирика Ф. И. Тютчева",
+        "HOMEWORK": "Ответить на вопросы 1–4",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@-3",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Магнитное поле",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark--3-5",
+            "SHORT_NAME": "3",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@-3",
+            "VALUE": 3,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "0": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@0",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Квадратные уравнения",
+        "HOMEWORK": "№ 245–248, стр. 112",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@0",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Правописание НЕ и НИ",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@0",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Н. В. Гоголь «Ревизор»",
+        "HOMEWORK": "Подготовить пересказ",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@0",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Работа и мощность тока",
+        "HOMEWORK": "§ 15, конспект",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@0",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Решение задач на растворы",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark-0-4",
+            "SHORT_NAME": "3",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@0",
+            "VALUE": 3,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@0",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Клеточное строение",
+        "HOMEWORK": "§ 14, заполнить таблицу",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "1": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@1",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "М. Ю. Лермонтов «Герой нашего времени»",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@1",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Последовательное соединение",
+        "HOMEWORK": "Лабораторная: собрать схему",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@1",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Соли",
+        "HOMEWORK": "§ 11, вопросы",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@1",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Экосистемы",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark-1-3",
+            "SHORT_NAME": "3",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@1",
+            "VALUE": 3,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@1",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Россия в XIX веке",
+        "HOMEWORK": "§ 8, даты и термины",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@1",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Conditionals",
+        "HOMEWORK": "Learn the rule, ex. 7",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "2": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-chem",
+        "SUBJECT_SYS_GUID": "demo-subject-chem",
+        "SUBJECT_NAME": "Химия",
+        "TEACHER_SYS_GUID": "demo-teacher-chem",
+        "TEACHER_NAME": "Соколова Наталья Игоревна",
+        "CABINET_NAME": "205",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@2",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Кислоты и основания",
+        "HOMEWORK": "Составить уравнения реакций",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-bio",
+        "SUBJECT_SYS_GUID": "demo-subject-bio",
+        "SUBJECT_NAME": "Биология",
+        "TEACHER_SYS_GUID": "demo-teacher-bio",
+        "TEACHER_NAME": "Морозов Артём Владимирович",
+        "CABINET_NAME": "206",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@2",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Кровообращение",
+        "HOMEWORK": "§ 17, конспект",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@2",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Внешняя политика",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark-2-2",
+            "SHORT_NAME": "3",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@2",
+            "VALUE": 3,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@2",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Present Perfect",
+        "HOMEWORK": "Ex. 4, p. 56",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@2",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Циклы в Python",
+        "HOMEWORK": "Задачи 1–3",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@2",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Природные зоны",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "3": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-hist",
+        "SUBJECT_SYS_GUID": "demo-subject-hist",
+        "SUBJECT_NAME": "История",
+        "TEACHER_SYS_GUID": "demo-teacher-hist",
+        "TEACHER_NAME": "Волкова Татьяна Николаевна",
+        "CABINET_NAME": "207",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@3",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Культура XIX века",
+        "HOMEWORK": "§ 10, вопросы 1–6",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-eng",
+        "SUBJECT_SYS_GUID": "demo-subject-eng",
+        "SUBJECT_NAME": "Английский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-eng",
+        "TEACHER_NAME": "Лебедева Мария Сергеевна",
+        "CABINET_NAME": "208",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@3",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Writing an email",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark-3-1",
+            "SHORT_NAME": "3",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@3",
+            "VALUE": 3,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@3",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Алгоритмы и блок-схемы",
+        "HOMEWORK": "Написать программу с циклом",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@3",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Население России",
+        "HOMEWORK": "§ 12, вопросы",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@3",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Функция y = ax²",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@3",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Вводные слова",
+        "HOMEWORK": "Упр. 168",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ],
+    "4": [
+      {
+        "JOURNAL_SYS_GUID": "demo-j-inf",
+        "SUBJECT_SYS_GUID": "demo-subject-inf",
+        "SUBJECT_NAME": "Информатика",
+        "TEACHER_SYS_GUID": "demo-teacher-inf",
+        "TEACHER_NAME": "Новиков Игорь Павлович",
+        "CABINET_NAME": "209",
+        "LESSON_NUMBER": "1",
+        "LESSON_DATE": "@4",
+        "LESSON_TIME_BEGIN": "08:30",
+        "LESSON_TIME_END": "09:10",
+        "TOPIC": "Безопасность в сети",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [
+          {
+            "SYS_GUID": "demo-mark-4-0",
+            "SHORT_NAME": "3",
+            "LONG_NAME": "Ответ на уроке",
+            "GRADE_TYPE_NAME": "Текущая",
+            "DATE": "@4",
+            "VALUE": 3,
+            "WEIGHT": 1.0
+          }
+        ],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-geo",
+        "SUBJECT_SYS_GUID": "demo-subject-geo",
+        "SUBJECT_NAME": "География",
+        "TEACHER_SYS_GUID": "demo-teacher-geo",
+        "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+        "CABINET_NAME": "210",
+        "LESSON_NUMBER": "2",
+        "LESSON_DATE": "@4",
+        "LESSON_TIME_BEGIN": "09:20",
+        "LESSON_TIME_END": "10:00",
+        "TOPIC": "Климатические пояса",
+        "HOMEWORK": "Нанести на карту пояса",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-math",
+        "SUBJECT_SYS_GUID": "demo-subject-math",
+        "SUBJECT_NAME": "Математика",
+        "TEACHER_SYS_GUID": "demo-teacher-math",
+        "TEACHER_NAME": "Смирнова Анна Петровна",
+        "CABINET_NAME": "201",
+        "LESSON_NUMBER": "3",
+        "LESSON_DATE": "@4",
+        "LESSON_TIME_BEGIN": "10:10",
+        "LESSON_TIME_END": "10:50",
+        "TOPIC": "Теорема Виета",
+        "HOMEWORK": "Повторить формулы, № 251",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-rus",
+        "SUBJECT_SYS_GUID": "demo-subject-rus",
+        "SUBJECT_NAME": "Русский язык",
+        "TEACHER_SYS_GUID": "demo-teacher-rus",
+        "TEACHER_NAME": "Иванова Елена Викторовна",
+        "CABINET_NAME": "202",
+        "LESSON_NUMBER": "4",
+        "LESSON_DATE": "@4",
+        "LESSON_TIME_BEGIN": "11:10",
+        "LESSON_TIME_END": "11:50",
+        "TOPIC": "Сложноподчинённое предложение",
+        "HOMEWORK": "",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-lit",
+        "SUBJECT_SYS_GUID": "demo-subject-lit",
+        "SUBJECT_NAME": "Литература",
+        "TEACHER_SYS_GUID": "demo-teacher-lit",
+        "TEACHER_NAME": "Петрова Ольга Сергеевна",
+        "CABINET_NAME": "203",
+        "LESSON_NUMBER": "5",
+        "LESSON_DATE": "@4",
+        "LESSON_TIME_BEGIN": "12:00",
+        "LESSON_TIME_END": "12:40",
+        "TOPIC": "Лирика Ф. И. Тютчева",
+        "HOMEWORK": "Ответить на вопросы 1–4",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      },
+      {
+        "JOURNAL_SYS_GUID": "demo-j-phys",
+        "SUBJECT_SYS_GUID": "demo-subject-phys",
+        "SUBJECT_NAME": "Физика",
+        "TEACHER_SYS_GUID": "demo-teacher-phys",
+        "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+        "CABINET_NAME": "204",
+        "LESSON_NUMBER": "6",
+        "LESSON_DATE": "@4",
+        "LESSON_TIME_BEGIN": "12:50",
+        "LESSON_TIME_END": "13:30",
+        "TOPIC": "Магнитное поле",
+        "HOMEWORK": "Решить задачи на мощность",
+        "GRADE_TYPE_NAME": "Текущая",
+        "HOMEWORK_PREVIOUS": null,
+        "MARKS": [],
+        "ABSENCE": [],
+        "NOTES": []
+      }
+    ]
+  },
+  "marksbyperiod": [
+    {
+      "JOURNAL_SYS_GUID": "demo-j-math",
+      "SUBJECT_SYS_GUID": "demo-subject-math",
+      "JOURNAL_NAME": "Математика",
+      "SUBJECT_NAME": "Математика",
+      "TEACHER_NAME": "Смирнова Анна Петровна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-math-0",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-math",
+      "SUBJECT_SYS_GUID": "demo-subject-math",
+      "JOURNAL_NAME": "Математика",
+      "SUBJECT_NAME": "Математика",
+      "TEACHER_NAME": "Смирнова Анна Петровна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-math-1",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-math",
+      "SUBJECT_SYS_GUID": "demo-subject-math",
+      "JOURNAL_NAME": "Математика",
+      "SUBJECT_NAME": "Математика",
+      "TEACHER_NAME": "Смирнова Анна Петровна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-math-2",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-math",
+      "SUBJECT_SYS_GUID": "demo-subject-math",
+      "JOURNAL_NAME": "Математика",
+      "SUBJECT_NAME": "Математика",
+      "TEACHER_NAME": "Смирнова Анна Петровна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-math-3",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 3,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-math",
+      "SUBJECT_SYS_GUID": "demo-subject-math",
+      "JOURNAL_NAME": "Математика",
+      "SUBJECT_NAME": "Математика",
+      "TEACHER_NAME": "Смирнова Анна Петровна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-math-4",
+          "SHORT_NAME": "2",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 2,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-rus",
+      "SUBJECT_SYS_GUID": "demo-subject-rus",
+      "JOURNAL_NAME": "Русский язык",
+      "SUBJECT_NAME": "Русский язык",
+      "TEACHER_NAME": "Иванова Елена Викторовна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-rus-0",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 4,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-rus",
+      "SUBJECT_SYS_GUID": "demo-subject-rus",
+      "JOURNAL_NAME": "Русский язык",
+      "SUBJECT_NAME": "Русский язык",
+      "TEACHER_NAME": "Иванова Елена Викторовна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-rus-1",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-rus",
+      "SUBJECT_SYS_GUID": "demo-subject-rus",
+      "JOURNAL_NAME": "Русский язык",
+      "SUBJECT_NAME": "Русский язык",
+      "TEACHER_NAME": "Иванова Елена Викторовна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-rus-2",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-rus",
+      "SUBJECT_SYS_GUID": "demo-subject-rus",
+      "JOURNAL_NAME": "Русский язык",
+      "SUBJECT_NAME": "Русский язык",
+      "TEACHER_NAME": "Иванова Елена Викторовна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-rus-3",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 3,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-rus",
+      "SUBJECT_SYS_GUID": "demo-subject-rus",
+      "JOURNAL_NAME": "Русский язык",
+      "SUBJECT_NAME": "Русский язык",
+      "TEACHER_NAME": "Иванова Елена Викторовна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-rus-4",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-lit",
+      "SUBJECT_SYS_GUID": "demo-subject-lit",
+      "JOURNAL_NAME": "Литература",
+      "SUBJECT_NAME": "Литература",
+      "TEACHER_NAME": "Петрова Ольга Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-lit-0",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-lit",
+      "SUBJECT_SYS_GUID": "demo-subject-lit",
+      "JOURNAL_NAME": "Литература",
+      "SUBJECT_NAME": "Литература",
+      "TEACHER_NAME": "Петрова Ольга Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-lit-1",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-lit",
+      "SUBJECT_SYS_GUID": "demo-subject-lit",
+      "JOURNAL_NAME": "Литература",
+      "SUBJECT_NAME": "Литература",
+      "TEACHER_NAME": "Петрова Ольга Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-lit-2",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-lit",
+      "SUBJECT_SYS_GUID": "demo-subject-lit",
+      "JOURNAL_NAME": "Литература",
+      "SUBJECT_NAME": "Литература",
+      "TEACHER_NAME": "Петрова Ольга Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-lit-3",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-lit",
+      "SUBJECT_SYS_GUID": "demo-subject-lit",
+      "JOURNAL_NAME": "Литература",
+      "SUBJECT_NAME": "Литература",
+      "TEACHER_NAME": "Петрова Ольга Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-lit-4",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-phys",
+      "SUBJECT_SYS_GUID": "demo-subject-phys",
+      "JOURNAL_NAME": "Физика",
+      "SUBJECT_NAME": "Физика",
+      "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-phys-0",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 3,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-phys",
+      "SUBJECT_SYS_GUID": "demo-subject-phys",
+      "JOURNAL_NAME": "Физика",
+      "SUBJECT_NAME": "Физика",
+      "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-phys-1",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-phys",
+      "SUBJECT_SYS_GUID": "demo-subject-phys",
+      "JOURNAL_NAME": "Физика",
+      "SUBJECT_NAME": "Физика",
+      "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-phys-2",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-phys",
+      "SUBJECT_SYS_GUID": "demo-subject-phys",
+      "JOURNAL_NAME": "Физика",
+      "SUBJECT_NAME": "Физика",
+      "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-phys-3",
+          "SHORT_NAME": "2",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 2,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-phys",
+      "SUBJECT_SYS_GUID": "demo-subject-phys",
+      "JOURNAL_NAME": "Физика",
+      "SUBJECT_NAME": "Физика",
+      "TEACHER_NAME": "Кузнецов Дмитрий Андреевич",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-phys-4",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-chem",
+      "SUBJECT_SYS_GUID": "demo-subject-chem",
+      "JOURNAL_NAME": "Химия",
+      "SUBJECT_NAME": "Химия",
+      "TEACHER_NAME": "Соколова Наталья Игоревна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-chem-0",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 4,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-chem",
+      "SUBJECT_SYS_GUID": "demo-subject-chem",
+      "JOURNAL_NAME": "Химия",
+      "SUBJECT_NAME": "Химия",
+      "TEACHER_NAME": "Соколова Наталья Игоревна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-chem-1",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-chem",
+      "SUBJECT_SYS_GUID": "demo-subject-chem",
+      "JOURNAL_NAME": "Химия",
+      "SUBJECT_NAME": "Химия",
+      "TEACHER_NAME": "Соколова Наталья Игоревна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-chem-2",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-chem",
+      "SUBJECT_SYS_GUID": "demo-subject-chem",
+      "JOURNAL_NAME": "Химия",
+      "SUBJECT_NAME": "Химия",
+      "TEACHER_NAME": "Соколова Наталья Игоревна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-chem-3",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 3,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-chem",
+      "SUBJECT_SYS_GUID": "demo-subject-chem",
+      "JOURNAL_NAME": "Химия",
+      "SUBJECT_NAME": "Химия",
+      "TEACHER_NAME": "Соколова Наталья Игоревна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-chem-4",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-bio",
+      "SUBJECT_SYS_GUID": "demo-subject-bio",
+      "JOURNAL_NAME": "Биология",
+      "SUBJECT_NAME": "Биология",
+      "TEACHER_NAME": "Морозов Артём Владимирович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-bio-0",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-bio",
+      "SUBJECT_SYS_GUID": "demo-subject-bio",
+      "JOURNAL_NAME": "Биология",
+      "SUBJECT_NAME": "Биология",
+      "TEACHER_NAME": "Морозов Артём Владимирович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-bio-1",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-bio",
+      "SUBJECT_SYS_GUID": "demo-subject-bio",
+      "JOURNAL_NAME": "Биология",
+      "SUBJECT_NAME": "Биология",
+      "TEACHER_NAME": "Морозов Артём Владимирович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-bio-2",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-bio",
+      "SUBJECT_SYS_GUID": "demo-subject-bio",
+      "JOURNAL_NAME": "Биология",
+      "SUBJECT_NAME": "Биология",
+      "TEACHER_NAME": "Морозов Артём Владимирович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-bio-3",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-bio",
+      "SUBJECT_SYS_GUID": "demo-subject-bio",
+      "JOURNAL_NAME": "Биология",
+      "SUBJECT_NAME": "Биология",
+      "TEACHER_NAME": "Морозов Артём Владимирович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-bio-4",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 3,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-hist",
+      "SUBJECT_SYS_GUID": "demo-subject-hist",
+      "JOURNAL_NAME": "История",
+      "SUBJECT_NAME": "История",
+      "TEACHER_NAME": "Волкова Татьяна Николаевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-hist-0",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 4,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-hist",
+      "SUBJECT_SYS_GUID": "demo-subject-hist",
+      "JOURNAL_NAME": "История",
+      "SUBJECT_NAME": "История",
+      "TEACHER_NAME": "Волкова Татьяна Николаевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-hist-1",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-hist",
+      "SUBJECT_SYS_GUID": "demo-subject-hist",
+      "JOURNAL_NAME": "История",
+      "SUBJECT_NAME": "История",
+      "TEACHER_NAME": "Волкова Татьяна Николаевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-hist-2",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 3,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-hist",
+      "SUBJECT_SYS_GUID": "demo-subject-hist",
+      "JOURNAL_NAME": "История",
+      "SUBJECT_NAME": "История",
+      "TEACHER_NAME": "Волкова Татьяна Николаевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-hist-3",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 4,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-hist",
+      "SUBJECT_SYS_GUID": "demo-subject-hist",
+      "JOURNAL_NAME": "История",
+      "SUBJECT_NAME": "История",
+      "TEACHER_NAME": "Волкова Татьяна Николаевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-hist-4",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-eng",
+      "SUBJECT_SYS_GUID": "demo-subject-eng",
+      "JOURNAL_NAME": "Английский язык",
+      "SUBJECT_NAME": "Английский язык",
+      "TEACHER_NAME": "Лебедева Мария Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-eng-0",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-eng",
+      "SUBJECT_SYS_GUID": "demo-subject-eng",
+      "JOURNAL_NAME": "Английский язык",
+      "SUBJECT_NAME": "Английский язык",
+      "TEACHER_NAME": "Лебедева Мария Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-eng-1",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-eng",
+      "SUBJECT_SYS_GUID": "demo-subject-eng",
+      "JOURNAL_NAME": "Английский язык",
+      "SUBJECT_NAME": "Английский язык",
+      "TEACHER_NAME": "Лебедева Мария Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-eng-2",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-eng",
+      "SUBJECT_SYS_GUID": "demo-subject-eng",
+      "JOURNAL_NAME": "Английский язык",
+      "SUBJECT_NAME": "Английский язык",
+      "TEACHER_NAME": "Лебедева Мария Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-eng-3",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 4,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-eng",
+      "SUBJECT_SYS_GUID": "demo-subject-eng",
+      "JOURNAL_NAME": "Английский язык",
+      "SUBJECT_NAME": "Английский язык",
+      "TEACHER_NAME": "Лебедева Мария Сергеевна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-eng-4",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-inf",
+      "SUBJECT_SYS_GUID": "demo-subject-inf",
+      "JOURNAL_NAME": "Информатика",
+      "SUBJECT_NAME": "Информатика",
+      "TEACHER_NAME": "Новиков Игорь Павлович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-inf-0",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-inf",
+      "SUBJECT_SYS_GUID": "demo-subject-inf",
+      "JOURNAL_NAME": "Информатика",
+      "SUBJECT_NAME": "Информатика",
+      "TEACHER_NAME": "Новиков Игорь Павлович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-inf-1",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-inf",
+      "SUBJECT_SYS_GUID": "demo-subject-inf",
+      "JOURNAL_NAME": "Информатика",
+      "SUBJECT_NAME": "Информатика",
+      "TEACHER_NAME": "Новиков Игорь Павлович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-inf-2",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 3,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-inf",
+      "SUBJECT_SYS_GUID": "demo-subject-inf",
+      "JOURNAL_NAME": "Информатика",
+      "SUBJECT_NAME": "Информатика",
+      "TEACHER_NAME": "Новиков Игорь Павлович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-inf-3",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 4,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-inf",
+      "SUBJECT_SYS_GUID": "demo-subject-inf",
+      "JOURNAL_NAME": "Информатика",
+      "SUBJECT_NAME": "Информатика",
+      "TEACHER_NAME": "Новиков Игорь Павлович",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-inf-4",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 5,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-geo",
+      "SUBJECT_SYS_GUID": "demo-subject-geo",
+      "JOURNAL_NAME": "География",
+      "SUBJECT_NAME": "География",
+      "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-geo-0",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Контрольная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-50",
+          "VALUE": 4,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-geo",
+      "SUBJECT_SYS_GUID": "demo-subject-geo",
+      "JOURNAL_NAME": "География",
+      "SUBJECT_NAME": "География",
+      "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-geo-1",
+          "SHORT_NAME": "3",
+          "LONG_NAME": "Ответ на уроке",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-35",
+          "VALUE": 3,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-geo",
+      "SUBJECT_SYS_GUID": "demo-subject-geo",
+      "JOURNAL_NAME": "География",
+      "SUBJECT_NAME": "География",
+      "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-geo-2",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Домашняя работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-20",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-geo",
+      "SUBJECT_SYS_GUID": "demo-subject-geo",
+      "JOURNAL_NAME": "География",
+      "SUBJECT_NAME": "География",
+      "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-geo-3",
+          "SHORT_NAME": "5",
+          "LONG_NAME": "Самостоятельная работа",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-8",
+          "VALUE": 5,
+          "WEIGHT": 2.0
+        }
+      ]
+    },
+    {
+      "JOURNAL_SYS_GUID": "demo-j-geo",
+      "SUBJECT_SYS_GUID": "demo-subject-geo",
+      "JOURNAL_NAME": "География",
+      "SUBJECT_NAME": "География",
+      "TEACHER_NAME": "Фёдорова Людмила Константиновна",
+      "MARKS": [
+        {
+          "SYS_GUID": "demo-g-geo-4",
+          "SHORT_NAME": "4",
+          "LONG_NAME": "Проект",
+          "GRADE_TYPE_NAME": "Текущая",
+          "DATE": "@-2",
+          "VALUE": 4,
+          "WEIGHT": 1.0
+        }
+      ]
+    }
+  ],
+  "allperiods": [
+    {
+      "SYS_GUID": "demo-period-1",
+      "PERIOD_GUID": "demo-period-1",
+      "NAME": "I четверть",
+      "DATE_BEGIN": "@-90",
+      "DATE_END": "@-35",
+      "GRADE_TYPE_GUID": "demo-grade-type"
+    },
+    {
+      "SYS_GUID": "demo-period-2",
+      "PERIOD_GUID": "demo-period-2",
+      "NAME": "II четверть",
+      "DATE_BEGIN": "@-30",
+      "DATE_END": "@20",
+      "GRADE_TYPE_GUID": "demo-grade-type"
+    }
+  ],
+  "periodmarks": [
+    {
+      "SYS_GUID": "demo-subject-math",
+      "NAME": "Математика",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-math",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 3.8,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-rus",
+      "NAME": "Русский язык",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-rus",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.0,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-lit",
+      "NAME": "Литература",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-lit",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.6,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 5
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-phys",
+      "NAME": "Физика",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-phys",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 3.6,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-chem",
+      "NAME": "Химия",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-chem",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.0,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-bio",
+      "NAME": "Биология",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-bio",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.2,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-hist",
+      "NAME": "История",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-hist",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.2,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-eng",
+      "NAME": "Английский язык",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-eng",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.6,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 5
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-inf",
+      "NAME": "Информатика",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-inf",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.2,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    },
+    {
+      "SYS_GUID": "demo-subject-geo",
+      "NAME": "География",
+      "PERIODS": [
+        {
+          "SYS_GUID": "demo-period-geo",
+          "PERIOD_GUID": "demo-period-2",
+          "NAME": "II четверть",
+          "DATE_BEGIN": "@-30",
+          "DATE_END": "@20",
+          "GRADE_TYPE_GUID": "demo-grade-type",
+          "AVERAGE": 4.0,
+          "COUNT": 5,
+          "MARK": {
+            "VALUE": 4
+          }
+        }
+      ]
+    }
+  ],
+  "get-lesson-times": [
+    {
+      "NUMBER_SYS_GUID": "demo-bell-1",
+      "NUMBER_NAME": "1 урок",
+      "TIME_BEGIN": "08:30",
+      "TIME_END": "09:10"
+    },
+    {
+      "NUMBER_SYS_GUID": "demo-bell-2",
+      "NUMBER_NAME": "2 урок",
+      "TIME_BEGIN": "09:20",
+      "TIME_END": "10:00"
+    },
+    {
+      "NUMBER_SYS_GUID": "demo-bell-3",
+      "NUMBER_NAME": "3 урок",
+      "TIME_BEGIN": "10:10",
+      "TIME_END": "10:50"
+    },
+    {
+      "NUMBER_SYS_GUID": "demo-bell-4",
+      "NUMBER_NAME": "4 урок",
+      "TIME_BEGIN": "11:10",
+      "TIME_END": "11:50"
+    },
+    {
+      "NUMBER_SYS_GUID": "demo-bell-5",
+      "NUMBER_NAME": "5 урок",
+      "TIME_BEGIN": "12:00",
+      "TIME_END": "12:40"
+    },
+    {
+      "NUMBER_SYS_GUID": "demo-bell-6",
+      "NUMBER_NAME": "6 урок",
+      "TIME_BEGIN": "12:50",
+      "TIME_END": "13:30"
+    },
+    {
+      "NUMBER_SYS_GUID": "demo-bell-7",
+      "NUMBER_NAME": "7 урок",
+      "TIME_BEGIN": "13:40",
+      "TIME_END": "14:20"
+    }
+  ]
+}

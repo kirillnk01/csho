@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Передний план адаптивной иконки: раскрытая книга дневника и коралловая
+  искра. Все элементы внутри safe zone 72x72 dp, поэтому иконка не
+  обрезается ни круглой, ни квадратной, ни squircle-маской лаунчера.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Левая страница -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,38
+            C39,34.4 49,36 54,40.2
+            L54,76.5
+            C49,72.4 39,70.9 30,74.4
+            Z" />
+
+    <!-- Правая страница -->
+    <path
+        android:fillColor="#F2FFFFFF"
+        android:pathData="M78,38
+            C69,34.4 59,36 54,40.2
+            L54,76.5
+            C59,72.4 69,70.9 78,74.4
+            Z" />
+
+    <!-- Корешок: тонкая линия раздела страниц -->
+    <path
+        android:fillColor="#336D4AFF"
+        android:pathData="M53.2,40.6 L54.8,40.6 L54.8,75.6 L53.2,75.6 Z" />
+
+    <!-- Коралловая закладка на правой странице -->
+    <path
+        android:fillColor="#FFFF8A76"
+        android:pathData="M63,38.6 L75,38.6 L75,56.5 L69,51.6 L63,56.5 Z" />
+
+    <!-- Искра: акцент Material 3 Expressive -->
+    <path
+        android:fillColor="#FFFFB4A4"
+        android:pathData="M82,24
+            L84.3,29.7
+            L90,32
+            L84.3,34.3
+            L82,40
+            L79.7,34.3
+            L74,32
+            L79.7,29.7
+            Z" />
+</vector>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Полная иконка приложения одним вектором: фон + книга. Нужна для
+     отрисовки в Compose, где adaptive-icon не поддерживается. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:offset="0" android:color="#FF7E5DFF" />
+                <item android:offset="0.55" android:color="#FF6544F2" />
+                <item android:offset="1" android:color="#FF4F2BDB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M78,-10 a58,58 0,1 0,116 0 a58,58 0,1 0,-116 0" />
+    <path
+        android:fillColor="#0FFFFFFF"
+        android:pathData="M-16,86 a46,46 0,1 0,92 0 a46,46 0,1 0,-92 0" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,38 C39,34.4 49,36 54,40.2 L54,76.5 C49,72.4 39,70.9 30,74.4 Z" />
+    <path
+        android:fillColor="#F2FFFFFF"
+        android:pathData="M78,38 C69,34.4 59,36 54,40.2 L54,76.5 C59,72.4 69,70.9 78,74.4 Z" />
+    <path
+        android:fillColor="#336D4AFF"
+        android:pathData="M53.2,40.6 L54.8,40.6 L54.8,75.6 L53.2,75.6 Z" />
+    <path
+        android:fillColor="#FFFF8A76"
+        android:pathData="M63,38.6 L75,38.6 L75,56.5 L69,51.6 L63,56.5 Z" />
+    <path
+        android:fillColor="#FFFFB4A4"
+        android:pathData="M82,24 L84.3,29.7 L90,32 L84.3,34.3 L82,40 L79.7,34.3 L74,32 L79.7,29.7 Z" />
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ЦШО</string>
+    <string name="app_full_name">Цифровая школа Оренбуржья</string>
+    <string name="esia_title">Вход через Госуслуги</string>
+    <string name="widget_schedule">Расписание ЦШО</string>
+    <string name="widget_grades">Средний балл ЦШО</string>
+    <string name="widget_upcoming">Ближайшая работа ЦШО</string>
+    <string name="shortcut_tomorrow">Расписание на завтра</string>
+    <string name="shortcut_grades">Новые оценки</string>
+    <string name="shortcut_calculator">Калькулятор оценок</string>
+</resources>

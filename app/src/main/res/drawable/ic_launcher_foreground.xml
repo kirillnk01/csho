@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Передний план адаптивной иконки: раскрытая книга, коралловая закладка и
+  искра. Книга внутри safe zone 72x72 dp, поэтому маска лаунчера не режет.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Левая страница -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,41.6 C47.5,38.8 36,37.6 28.2,40.6 L29.8,69.8 C37,67.6 46.5,68.8 54,71.9 Z" />
+
+    <!-- Правая страница -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,41.6 C60.5,38.8 72,37.6 79.8,40.6 L78.2,69.8 C71,67.6 61.5,68.8 54,71.9 Z" />
+
+    <!-- Корешок -->
+    <path
+        android:fillColor="#FF1B1830"
+        android:pathData="M53.2,40.8 L54.8,40.8 L54.8,72 L53.2,72 Z" />
+
+    <!-- Коралловая закладка -->
+    <path
+        android:fillColor="#FFFF8A76"
+        android:pathData="M63.4,39.7 L75.4,39.7 L75.4,57.4 L69.4,51.6 L63.4,57.4 Z" />
+
+    <!-- Искра -->
+    <path
+        android:fillColor="#FFFFB4A4"
+        android:pathData="M84,22.6 L86.1,27.5 L91,29.6 L86.1,31.7 L84,36.6 L81.9,31.7 L77,29.6 L81.9,27.5 Z" />
+</vector>

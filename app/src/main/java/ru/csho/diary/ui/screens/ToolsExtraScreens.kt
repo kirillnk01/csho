@@ -256,7 +256,7 @@ fun SearchScreen(vm: ToolsViewModel, navigateBack: () -> Unit, navigate: (String
             title = { Text(lesson.subject) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${lesson.date} • ${lesson.timeRange} • ${lesson.cabinet}")
+                    Text("${lesson.date} • ${lesson.timeRange}")
                     if (lesson.topic.isNotBlank()) Text("Тема: ${lesson.topic}")
                     if (lesson.homework.isNotBlank()) Text("ДЗ: ${lesson.homework}")
                     Text(
@@ -849,7 +849,7 @@ fun DiagnosticsScreen(
                             clipboard.setText(
                                 AnnotatedString(
                                     buildString {
-                                        appendLine("ЦШО • диагностика")
+                                        appendLine("Орбита • диагностика")
                                         appendLine(current.verdict)
                                         current.steps.forEach { appendLine("${it.title}: ${if (it.ok) "OK" else "ОШИБКА"} — ${it.detail}") }
                                         appendLine()
@@ -1030,7 +1030,7 @@ fun WidgetsScreen(navigateBack: () -> Unit) {
             WidgetCard(
                 icon = Icons.Rounded.CalendarMonth,
                 title = "Расписание на сегодня",
-                text = "Пять ближайших уроков с временем, кабинетом и домашкой.",
+                text = "Пять ближайших уроков с временем и домашкой.",
                 onAdd = { pin(ScheduleWidgetReceiver::class.java) },
             )
             Spacer(Modifier.height(8.dp))
@@ -1120,7 +1120,7 @@ fun TeachersScreen(vm: NotesViewModel, navigateBack: () -> Unit) {
         if (teachers.isEmpty()) {
             EmptyState(
                 title = "Список пуст",
-                message = "Сохраните кабинеты и заметки об учителях, чтобы не искать их по всему дневнику.",
+                message = "Сохраните заметки об учителях, чтобы не искать их по всему дневнику.",
                 action = "Добавить учителя",
                 onAction = { create = true },
             )
@@ -1153,10 +1153,7 @@ fun TeachersScreen(vm: NotesViewModel, navigateBack: () -> Unit) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(teacher.name, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    listOfNotNull(
-                                        teacher.subject.takeIf { it.isNotBlank() },
-                                        teacher.cabinet.takeIf { it.isNotBlank() }?.let { "каб. $it" },
-                                    ).joinToString(" • "),
+                                    teacher.subject,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -1214,7 +1211,6 @@ private fun TeacherDialog(
 ) {
     var name by remember(teacher?.id) { mutableStateOf(teacher?.name.orEmpty()) }
     var subject by remember(teacher?.id) { mutableStateOf(teacher?.subject.orEmpty()) }
-    var cabinet by remember(teacher?.id) { mutableStateOf(teacher?.cabinet.orEmpty()) }
     var note by remember(teacher?.id) { mutableStateOf(teacher?.note.orEmpty()) }
 
     AlertDialog(
@@ -1235,12 +1231,6 @@ private fun TeacherDialog(
                     singleLine = true,
                 )
                 OutlinedTextField(
-                    value = cabinet,
-                    onValueChange = { cabinet = it },
-                    label = { Text("Кабинет") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("Заметка") },
@@ -1250,7 +1240,7 @@ private fun TeacherDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(name, subject, cabinet, note) },
+                onClick = { onSave(name, subject, "", note) },
                 enabled = name.isNotBlank(),
             ) { Text("Сохранить") }
         },

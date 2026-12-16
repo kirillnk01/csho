@@ -1,5 +1,6 @@
 package ru.csho.diary.ui.dashboard
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +32,8 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Grade
@@ -55,6 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +72,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +84,7 @@ import ru.csho.diary.domain.model.Lesson
 import ru.csho.diary.ui.AppViewModel
 import ru.csho.diary.ui.components.ActionPill
 import ru.csho.diary.ui.components.AppCard
+import ru.csho.diary.ui.components.bounceClick
 import ru.csho.diary.ui.components.Avatar
 import ru.csho.diary.ui.components.DemoChip
 import ru.csho.diary.ui.components.EmptyState
@@ -108,6 +115,8 @@ fun DashboardScreen(
     val settings by vm.settings.collectAsStateWithLifecycle()
     val homeDate by vm.homeDate.collectAsStateWithLifecycle()
     val bells by vm.bells.collectAsStateWithLifecycle()
+    val announcements by vm.announcements.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val account = dashboard.account
 
     var selected by remember { mutableStateOf<Lesson?>(null) }
@@ -115,6 +124,15 @@ fun DashboardScreen(
     var pickingSubjects by rememberSaveable { mutableStateOf(false) }
 
     val grades = if (decoy) dashboard.newGrades.filter { it.value >= 4 } else dashboard.newGrades
+    val listState = rememberLazyListState()
+    // Баннер итогов четверти приходит из Flow чуть позже первого кадра.
+    // LazyColumn якорит первый видимый элемент (дату), поэтому без прокрутки
+    // вставленный сверху баннер остался бы за верхней границей списка.
+    LaunchedEffect(announcements.isNotEmpty()) {
+        if (announcements.isNotEmpty() && listState.firstVisibleItemIndex <= 1) {
+            listState.scrollToItem(0)
+        }
+    }
     val selectedDate = DateTools.parseDate(homeDate) ?: DateTools.today()
     val isToday = selectedDate == DateTools.today()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -267,12 +285,72 @@ fun DashboardScreen(
                 )
 
                 else -> LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("diary_list"),
                     contentPadding = PaddingValues(bottom = Spacing.xxl + 64.dp),
                     verticalArrangement = Arrangement.spacedBy(Spacing.l),
                 ) {
+                    if (announcements.isNotEmpty()) {
+                        item(key = "announcements") {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = Spacing.screen),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                            ) {
+                                announcements.forEach { item ->
+                                    AppCard(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .bounceClick {
+                                                val route = ru.csho.diary.ui.navigation.DeepLinkHandler.routeFor(item.url)
+                                                if (route != null) {
+                                                    navigate(route)
+                                                } else {
+                                                    runCatching {
+                                                        context.startActivity(
+                                                            android.content.Intent(
+                                                                android.content.Intent.ACTION_VIEW,
+                                                                Uri.parse(item.url),
+                                                            ),
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        container = MaterialTheme.colorScheme.secondaryContainer,
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                Icons.Rounded.Campaign,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.size(22.dp),
+                                            )
+                                            Spacer(Modifier.width(Spacing.m))
+                                            Text(
+                                                item.text,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.weight(1f),
+                                                maxLines = 3,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Icon(
+                                                Icons.Rounded.ChevronRight,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     item(key = "date_strip") {
                         DashboardDateStrip(
                             selected = selectedDate,
@@ -536,8 +614,9 @@ private fun DashboardCardBody(
         DashboardCardType.HOLIDAY -> HolidayWidget(
             name = dashboard.holidayName,
             range = dashboard.holidayRange,
-            days = dashboard.holidayDays,
+                        days = dashboard.holidayDays,
             active = dashboard.holidayActive,
+            progress = dashboard.holidayProgress,
             onOpen = { navigate("holiday") },
         )
     }

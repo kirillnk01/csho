@@ -4,16 +4,16 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "ru.csho.diary",
-  "variantName": "release",
+  "applicationId": "ru.orbdiary.app",
+  "variantName": "rustoreRelease",
   "elements": [
     {
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 190507,
-      "versionName": "19.05.07",
-      "outputFile": "app-release.apk"
+      "versionCode": 250512,
+      "versionName": "25.05.12",
+      "outputFile": "app-rustore-release.apk"
     }
   ],
   "elementType": "File",
@@ -22,14 +22,14 @@
       "minApi": 28,
       "maxApi": 30,
       "baselineProfiles": [
-        "baselineProfiles/1/app-release.dm"
+        "baselineProfiles/1/app-rustore-release.dm"
       ]
     },
     {
       "minApi": 31,
       "maxApi": 2147483647,
       "baselineProfiles": [
-        "baselineProfiles/0/app-release.dm"
+        "baselineProfiles/0/app-rustore-release.dm"
       ]
     }
   ],

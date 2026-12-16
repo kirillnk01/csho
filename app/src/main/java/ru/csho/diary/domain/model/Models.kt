@@ -91,9 +91,14 @@ data class Grade(
     val typeName: String,
     val comment: String,
     val isNew: Boolean,
+    /** Старое значение, если оценку исправили (например, 2 → 3). */
+    val previousValue: Int? = null,
+    /** true, если оценка исчезла из дневника (учитель убрал). */
+    val isDeleted: Boolean = false,
 ) {
-    val isBad: Boolean get() = value in 1..3
-    val isGood: Boolean get() = value >= 4
+    val isBad: Boolean get() = !isDeleted && value in 1..3
+    val isGood: Boolean get() = !isDeleted && value >= 4
+    val isCorrected: Boolean get() = previousValue != null && !isDeleted
 }
 
 @Immutable
@@ -251,6 +256,11 @@ data class AppSettings(
     val autoUpdateCheck: Boolean = true,
     /** Показывать средние баллы по четвертям и полугодиям на экране «Оценки». */
     val showPeriodAverages: Boolean = true,
+    /** Уведомления о новых и изменённых оценках. */
+    val notificationsEnabled: Boolean = true,
+    /** Время, после которого можно показывать уведомления об оценках. */
+    val gradeNotifyHour: Int = 8,
+    val gradeNotifyMinute: Int = 0,
 ) {
     val hasPin: Boolean get() = pinHash.isNotBlank() && pinSalt.isNotBlank()
     val hasDecoyPin: Boolean get() = decoyPinHash.isNotBlank() && decoyPinSalt.isNotBlank()
@@ -280,6 +290,7 @@ data class DashboardData(
     val holidayName: String = "",
     val holidayRange: String = "",
     val holidayActive: Boolean = false,
+    val holidayProgress: Float = 0f,
     val nextLesson: Lesson? = null,
 ) {
     val lessonsToday: Int get() = lessons.size

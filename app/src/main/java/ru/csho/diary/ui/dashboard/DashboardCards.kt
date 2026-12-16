@@ -1,5 +1,14 @@
 package ru.csho.diary.ui.dashboard
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,9 +58,11 @@ import ru.csho.diary.domain.model.DashboardData
 import ru.csho.diary.domain.model.Grade
 import ru.csho.diary.domain.model.Lesson
 import ru.csho.diary.domain.model.Subject
+import ru.csho.diary.ui.components.AnimatedNumber
 import ru.csho.diary.ui.components.AppCard
 import ru.csho.diary.ui.components.EmptyState
 import ru.csho.diary.ui.components.GradeBadge
+import ru.csho.diary.ui.components.GradeChangeBadge
 import ru.csho.diary.ui.components.SmallPill
 import ru.csho.diary.ui.components.subjectIcon
 import ru.csho.diary.ui.theme.Sizes
@@ -180,14 +192,6 @@ fun NextLessonWidget(
                     modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs),
                 )
             }
-            Spacer(Modifier.weight(1f))
-            Text(
-                "Кабинет ${lesson.cabinet.ifBlank { "—" }}",
-                style = MaterialTheme.typography.labelMedium,
-                color = muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
         Spacer(Modifier.height(Spacing.s))
         Text(
@@ -267,12 +271,10 @@ fun StatsWidget(
             style = MaterialTheme.typography.labelLarge,
             color = onCard.copy(alpha = 0.78f),
         )
-        Text(
-            if (average > 0) FormatTools.number(average, 2) else "—",
+        AnimatedNumber(
+            value = ru.csho.diary.domain.GradeCalculator.format(average),
             style = MaterialTheme.typography.displayLarge,
-            fontWeight = FontWeight.Black,
             color = onCard,
-            maxLines = 1,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -483,7 +485,7 @@ fun RecentGradesWidget(
                         modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        GradeBadge(grade.value, isNew = grade.isNew, compact = false)
+                        GradeChangeBadge(grade = grade, compact = false)
                         Spacer(Modifier.width(Spacing.s))
                         Column(modifier = Modifier.width(128.dp)) {
                             Text(
@@ -684,7 +686,6 @@ fun PinnedLessonsWidget(
                             buildString {
                                 append("${lesson.number} урок")
                                 if (lesson.timeBegin.isNotBlank()) append(" • ${lesson.timeBegin}")
-                                if (lesson.cabinet.isNotBlank()) append(" • каб. ${lesson.cabinet}")
                             }
                         } else {
                             "Нет урока в расписании"
@@ -747,7 +748,7 @@ private fun CompactLessonRow(lesson: Lesson, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.width(Spacing.xs))
                 Text(
-                    listOf(lesson.cabinet, lesson.teacher).filter { it.isNotBlank() }.joinToString(" • "),
+                    lesson.teacher,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -874,92 +875,143 @@ fun HolidayWidget(
     range: String,
     days: Long?,
     active: Boolean,
+    progress: Float,
     onOpen: () -> Unit,
 ) {
-    val container = if (active) {
-        MaterialTheme.colorScheme.tertiaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-    val brand = if (active) MaterialTheme.colorScheme.onTertiaryContainer
-    else MaterialTheme.colorScheme.onSurface
-    val muted = if (active) {
-        MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    // «Осенние каникулы» -> «Осенние», чтобы строка была компактной.
-    val shortName = name.removeSuffix(" каникулы").trim().ifBlank { "Каникулы" }
-
-    DashboardWidget(
-        type = DashboardCardType.HOLIDAY,
-        container = container,
-        accent = MaterialTheme.colorScheme.tertiary,
+    val scheme = MaterialTheme.colorScheme
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
         onClick = onOpen,
+        container = scheme.surfaceContainerLow,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (days == null && range.isBlank()) {
             Text(
-                "Каникулы",
+                "Каникулы: даты не заданы",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = brand,
-                modifier = Modifier.weight(1f),
             )
-            if (active) {
-                SmallPill(
-                    "сейчас",
-                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
-                    contentColor = brand,
+            Text(
+                "Укажите каникулы в настройках — здесь появятся даты.",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+            )
+            return@AppCard
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Каникулы: ${range.ifBlank { name }}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (active) {
+                    Text(
+                        "Сейчас идут каникулы",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+            }
+            days?.let { left ->
+                Spacer(Modifier.width(Spacing.s))
+                AnimatedNumber(
+                    value = "Осталось $left дн.",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.primary,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
         Spacer(Modifier.height(Spacing.xs))
+        WavyHolidayProgress(
+            progress = progress,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(20.dp),
+        )
+    }
+}
 
-        if (days == null && range.isBlank()) {
-            Text(
-                "Даты не заданы",
-                style = MaterialTheme.typography.bodyMedium,
-                color = muted,
-            )
-            Text(
-                "Укажите каникулы в настройках — здесь появятся даты.",
-                style = MaterialTheme.typography.labelSmall,
-                color = muted,
-            )
-            return@DashboardWidget
+/**
+ * M3 Expressive Wavy LinearProgressIndicator на Canvas:
+ * по треку surfaceVariant бежит волна, заполненная часть — primary.
+ * Трек и заполнение рисуются одной и той же волной (общие фаза, амплитуда
+ * и длина волны), поэтому на границе прогресса нет излома и скачка высоты.
+ */
+@Composable
+private fun WavyHolidayProgress(
+    progress: Float,
+    modifier: Modifier = Modifier,
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "wave")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 2f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(
+                durationMillis = 1400,
+                easing = androidx.compose.animation.core.LinearEasing,
+            ),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart,
+        ),
+        label = "wavePhase",
+    )
+    val animatedProgress by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioLowBouncy,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+        ),
+        label = "waveProgress",
+    )
+    Canvas(modifier = modifier) {
+        val stroke = 5.dp.toPx()
+        val center = size.height / 2f
+        val amp = (size.height - stroke) / 2f
+        val wavelength = 36.dp.toPx()
+        val step = 2.dp.toPx()
+        val filled = (size.width * animatedProgress).coerceIn(0f, size.width)
+
+        fun wavePath(endX: Float): androidx.compose.ui.graphics.Path {
+            val path = androidx.compose.ui.graphics.Path()
+            if (endX <= 0f) return path
+            var x = 0f
+            while (true) {
+                val px = x.coerceAtMost(endX)
+                val y = center + amp * kotlin.math.sin(
+                    (px / wavelength + phase) * 2f * Math.PI,
+                ).toFloat()
+                if (x == 0f) path.moveTo(px, y) else path.lineTo(px, y)
+                if (px >= endX) break
+                x += step
+            }
+            return path
         }
 
-        if (active) {
-            Text(
-                "Сейчас идут каникулы!",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = brand,
-            )
-        } else {
-            Text(
-                if (range.isNotBlank()) "$shortName: $range" else name.ifBlank { "Каникулы" },
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = brand,
-            )
-        }
-        if (active && range.isNotBlank()) {
-            Text(
-                "$shortName: $range",
-                style = MaterialTheme.typography.bodyMedium,
-                color = muted,
-            )
-        }
-        days?.let { left ->
-            Text(
-                if (active) {
-                    "Ещё $left ${FormatTools.plural(left.toInt(), "день", "дня", "дней")} отдыха"
-                } else {
-                    "До начала $left ${FormatTools.plural(left.toInt(), "день", "дня", "дней")}"
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = muted,
+        val strokeStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+            width = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            join = androidx.compose.ui.graphics.StrokeJoin.Round,
+        )
+        // Волна-трек на всю ширину: заполнение ложится ровно поверх неё.
+        drawPath(
+            path = wavePath(size.width),
+            color = track,
+            style = strokeStyle,
+        )
+        if (filled > 0f) {
+            drawPath(
+                path = wavePath(filled),
+                color = primary,
+                style = strokeStyle,
             )
         }
     }

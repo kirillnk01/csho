@@ -414,10 +414,7 @@ private fun LessonTimelineCard(
                         lesson.markNumber?.let { GradePill(it, compact = true) }
                     }
                 }
-                val subtitle = listOfNotNull(
-                    lesson.cabinet.takeIf { it.isNotBlank() }?.let { "каб. $it" },
-                    lesson.teacher.takeIf { it.isNotBlank() },
-                ).joinToString(" • ")
+                val subtitle = lesson.teacher.takeIf { it.isNotBlank() }.orEmpty()
                 if (subtitle.isNotBlank()) {
                     Text(
                         subtitle,
@@ -445,7 +442,7 @@ private fun LessonTimelineCard(
                     .ifEmpty { "Пока ничего не задано" }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     today?.let {
-                        HomeworkSection("Домашнее задание на сегодня", it, muted = true)
+                        HomeworkSection("Домашнее задание на сегодня", it, bold = true)
                     }
                     HomeworkSection("Домашнее задание на следующий урок", next)
                 }
@@ -579,7 +576,7 @@ private fun AddLessonDialog(
 ) {
     var number by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("") }
-    var cabinet by remember { mutableStateOf("") }
+    val cabinet = ""
     var begin by remember { mutableStateOf("") }
     var end by remember { mutableStateOf("") }
     var homework by remember { mutableStateOf("") }
@@ -601,13 +598,6 @@ private fun AddLessonDialog(
                         label = { Text("№") },
                         singleLine = true,
                         modifier = Modifier.width(80.dp),
-                    )
-                    OutlinedTextField(
-                        value = cabinet,
-                        onValueChange = { cabinet = it },
-                        label = { Text("Кабинет") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
                     )
                 }
                 OutlinedTextField(

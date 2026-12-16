@@ -1,9 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
+}
+
+// Ключ подписи release-сборок. Файл keystore.properties лежит в корне проекта
+// и не попадает в git; если его нет, release собирается без подписи.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -14,12 +23,43 @@ android {
         applicationId = "ru.csho.diary"
         minSdk = 26
         targetSdk = 35
-        versionCode = 190507
-        versionName = "19.05.07"
+        versionCode = 250512
+        versionName = "25.05.12"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
+        }
+    }
+
+    flavorDimensions += "store"
+    productFlavors {
+        create("standard") {
+            dimension = "store"
+            buildConfigField("boolean", "SHOW_NOTIFICATION_BANNER", "true")
+            buildConfigField("boolean", "SHOW_UPDATE_CARD", "true")
+            // GitHub-сборка умеет открывать chso://update и ставить APK сама.
+            buildConfigField("boolean", "ALLOW_UPDATE_DEEPLINK", "true")
+        }
+        create("rustore") {
+            dimension = "store"
+            // Версия для RuStore: отдельный applicationId, обновления только
+            // через магазин, плашка «Системные разрешения» скрыта.
+            applicationId = "ru.orbdiary.app"
+            buildConfigField("boolean", "SHOW_NOTIFICATION_BANNER", "false")
+            buildConfigField("boolean", "SHOW_UPDATE_CARD", "false")
+            buildConfigField("boolean", "ALLOW_UPDATE_DEEPLINK", "false")
+        }
+    }
+
+    signingConfigs {
+        create("release") {
+            if (keystoreProperties.isNotEmpty()) {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
         }
     }
 
@@ -30,6 +70,7 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -101,7 +142,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
-    implementation("com.google.zxing:core:3.5.3")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

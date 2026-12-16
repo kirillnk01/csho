@@ -93,7 +93,8 @@ import ru.csho.diary.ui.components.AppBackground
 import ru.csho.diary.ui.components.NavPanel
 import ru.csho.diary.ui.components.NavPanelItem
 import ru.csho.diary.ui.components.UpdatePromptDialog
-import ru.csho.diary.ui.components.rememberUpdateController
+import ru.csho.diary.ui.components.rememberAppUpdater
+import ru.csho.diary.ui.navigation.DeepLinkHandler
 import ru.csho.diary.ui.navigation.Route
 import ru.csho.diary.ui.navigation.asRoute
 import ru.csho.diary.ui.screens.AnalyticsScreen
@@ -114,7 +115,9 @@ import ru.csho.diary.ui.screens.MoreScreen
 import ru.csho.diary.ui.screens.NotesScreen
 import ru.csho.diary.ui.screens.NotificationsSettingsScreen
 import ru.csho.diary.ui.screens.OnboardingScreen
+import ru.csho.diary.ui.screens.PrivacyPolicyScreen
 import ru.csho.diary.ui.screens.ReportCardScreen
+import ru.csho.diary.ui.screens.ResultsScreen
 import ru.csho.diary.ui.screens.ScheduleScreen
 import ru.csho.diary.ui.screens.SearchScreen
 import ru.csho.diary.ui.screens.SecurityScreen
@@ -122,6 +125,7 @@ import ru.csho.diary.ui.screens.SettingsScreen
 import ru.csho.diary.ui.screens.SubjectDetailScreen
 import ru.csho.diary.ui.screens.TeachersScreen
 import ru.csho.diary.ui.screens.ToolsScreen
+import ru.csho.diary.ui.screens.UpdateScreen
 import ru.csho.diary.ui.screens.WidgetsScreen
 import ru.csho.diary.ui.theme.CshoTheme
 import kotlin.math.sqrt
@@ -180,25 +184,8 @@ class MainActivity : FragmentActivity() {
         routeFromIntent(intent)?.let { pendingDeepLink = it }
     }
 
-    private fun routeFromIntent(intent: Intent?): String? {
-        val data = intent?.data ?: return null
-        if (data.scheme != "csho") return null
-        val host = data.host ?: return null
-        return when (host) {
-            "schedule" -> "schedule"
-            "grades" -> "grades"
-            "tools" -> when (data.pathSegments.firstOrNull()) {
-                "calculator" -> "calculator"
-                null -> "tools"
-                else -> "tools"
-            }
-            "notes" -> "notes"
-            "search" -> "search"
-            "settings" -> "settings"
-            "demo" -> "demo"
-            else -> null
-        }
-    }
+    private fun routeFromIntent(intent: Intent?): String? =
+        DeepLinkHandler.routeFor(intent?.data)
 }
 
 private data class TabSpec(val route: Route, val label: String, val icon: ImageVector)
@@ -207,7 +194,7 @@ private val tabs = listOf(
     TabSpec(Route.Home, "Главная", Icons.Rounded.Home),
     TabSpec(Route.Schedule, "Дневник", Icons.Rounded.CalendarMonth),
     TabSpec(Route.Grades, "Оценки", Icons.Rounded.Grade),
-    TabSpec(Route.Tools, "Сервис", Icons.Rounded.Handyman),
+    TabSpec(Route.Tools, "Инструменты", Icons.Rounded.Handyman),
     TabSpec(Route.More, "Ещё", Icons.Rounded.MoreHoriz),
 )
 
@@ -226,14 +213,16 @@ private fun AppRoot(
     val lockChecked by vm.lockChecked.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val locked by vm.locked.collectAsStateWithLifecycle()
-    // Обновления: проверка релизов GitHub и установка APK. Логика
-    // приложения не участвует — только UI и загрузка файла.
-    val updater = rememberUpdateController()
+    // Обновления: в standard — проверка релизов GitHub и установка APK,
+    // в rustore — пустая заглушка без сети и установщика.
+    val updater = rememberAppUpdater()
 
     LaunchedEffect(settings.autoUpdateCheck, settings.onboardingDone, account?.guid) {
-        updater.autoCheckOnce(
-            settings.autoUpdateCheck && settings.onboardingDone && account != null,
-        )
+        if (updater.supported) {
+            updater.autoCheckOnce(
+                settings.autoUpdateCheck && settings.onboardingDone && account != null,
+            )
+        }
     }
 
     val navController = rememberNavController()
@@ -296,6 +285,7 @@ private fun AppRoot(
             !ready || !lockChecked -> SplashScreen()
 
             !settings.onboardingDone -> OnboardingScreen(
+                vm = vm,
                 onDone = { vm.completeOnboarding() },
             )
 
@@ -480,7 +470,11 @@ private fun AppRoot(
                                 DiagnosticsScreen(appVm = vm, toolsVm = screenVm, navigateBack = ::goBack)
                             }
                             composable<Route.Debug> {
-                                DebugScreen(navigateBack = ::goBack)
+                                if (BuildConfig.DEBUG) {
+                                    DebugScreen(navigateBack = ::goBack)
+                                } else {
+                                    LaunchedEffect(Unit) { goBack() }
+                                }
                             }
                             composable<Route.Widgets> {
                                 WidgetsScreen(navigateBack = ::goBack)
@@ -503,6 +497,20 @@ private fun AppRoot(
                                     navigateBack = ::goBack,
                                 )
                             }
+                            composable<Route.Tabel> {
+                                val screenVm: GradesViewModel = viewModel(factory = factory)
+                                val account by vm.activeAccount.collectAsStateWithLifecycle()
+                                ResultsScreen(
+                                    vm = screenVm,
+                                    studentName = account?.name.orEmpty(),
+                                    studentClass = account?.grade.orEmpty(),
+                                    school = account?.school.orEmpty(),
+                                    navigateBack = ::goBack,
+                                )
+                            }
+                            composable<Route.Update> {
+                                UpdateScreen(updater = updater, navigateBack = ::goBack)
+                            }
                             composable<Route.Settings> {
                                 SettingsScreen(
                                     vm = vm,
@@ -510,6 +518,9 @@ private fun AppRoot(
                                     navigateBack = ::goBack,
                                     updater = updater,
                                 )
+                            }
+                            composable<Route.Privacy> {
+                                PrivacyPolicyScreen(navigateBack = ::goBack)
                             }
                             composable<Route.Appearance> {
                                 AppearanceScreen(vm = vm, navigateBack = ::goBack)

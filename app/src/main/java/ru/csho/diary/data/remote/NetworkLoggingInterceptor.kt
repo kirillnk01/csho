@@ -83,6 +83,11 @@ object NetworkLogStore {
  */
 class NetworkLoggingInterceptor : Interceptor {
 
+    companion object {
+        /** Ограничение на чтение тела ответа для журнала: защищает память. */
+        private const val MAX_LOGGED_BODY_BYTES = 64L * 1024L
+    }
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val started = System.currentTimeMillis()
         val request = chain.request()
@@ -92,8 +97,9 @@ class NetworkLoggingInterceptor : Interceptor {
             val duration = System.currentTimeMillis() - started
             val responseBody = runCatching {
                 // peekBody не расходует поток: тело остаётся доступным
-                // Retrofit/конвертеру.
-                response.peekBody(Long.MAX_VALUE).string()
+                // Retrofit/конвертеру. Читаем не больше 64 КБ, чтобы не
+                // держать в памяти и журнале большие ответы целиком.
+                response.peekBody(MAX_LOGGED_BODY_BYTES).string()
             }.getOrDefault("")
             NetworkLogStore.record(
                 method = request.method,
@@ -169,8 +175,7 @@ private val bearerRegex = Regex(
  * Маскирует значения полей `apikey`, `guid`, `sid`, `password` (а также
  * токенов) в JSON, query-строке и заголовке Authorization.
  *
- * Оставляет первые 4 символа для отладки: `f1xp***`. Короткие значения
- * заменяются полностью на `***`.
+ * Значения заменяются полностью на `***` — без сохранения префиксов.
  */
 fun maskSensitiveData(source: String): String {
     if (source.isBlank()) return source
@@ -193,6 +198,5 @@ fun maskSensitiveData(source: String): String {
 
 private fun maskValue(value: String): String = when {
     value.isBlank() -> value
-    value.length <= 4 -> "***"
-    else -> value.take(4) + "***"
+    else -> "***"
 }

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -56,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +81,7 @@ import ru.csho.diary.ui.components.AppCard
 import ru.csho.diary.ui.components.Avatar
 import ru.csho.diary.ui.components.SmallPill
 import ru.csho.diary.ui.components.StickerBadge
+import ru.csho.diary.ui.screens.PrivacyPolicyDialog
 import ru.csho.diary.ui.theme.Spacing
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -95,6 +98,8 @@ fun LoginScreen(vm: AppViewModel) {
     var serverDemoLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var demoOffer by remember { mutableStateOf<String?>(null) }
+    var consent by rememberSaveable { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
 
     val accounts by vm.accounts.collectAsStateWithLifecycle()
     val esiaLauncher = rememberLauncherForActivityResult(
@@ -161,13 +166,13 @@ fun LoginScreen(vm: AppViewModel) {
             )
             Spacer(Modifier.height(Spacing.m))
             Text(
-                "ЦШО",
+                "Орбита",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Black,
                 letterSpacing = (-1).sp,
             )
             Text(
-                "Цифровая школа Оренбуржья",
+                "Электронный дневник",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -185,7 +190,7 @@ fun LoginScreen(vm: AppViewModel) {
         )
         Spacer(Modifier.height(Spacing.xs))
         Text(
-            "Вход только через Госуслуги. Логин и пароль школы больше не нужны.",
+            "Вы перейдёте на официальный сайт Госуслуг. Приложение не видит ваш пароль",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -206,11 +211,29 @@ fun LoginScreen(vm: AppViewModel) {
         }
 
         Spacer(Modifier.height(Spacing.l))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(
+                checked = consent,
+                onCheckedChange = { consent = it },
+            )
+            Text(
+                "Я принимаю Политику конфиденциальности и даю согласие на обработку данных",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { consent = !consent },
+            )
+            TextButton(onClick = { showPrivacy = true }) { Text("Открыть") }
+        }
         Button(
             onClick = {
                 error = null
                 esiaLauncher.launch(Intent(context, EsiaActivity::class.java))
             },
+            enabled = consent,
             shape = CircleShape,
             modifier = Modifier
                 .fillMaxWidth()
@@ -310,7 +333,7 @@ fun LoginScreen(vm: AppViewModel) {
                         Spacer(Modifier.weight(1f))
                         Button(
                             onClick = ::loginWithToken,
-                            enabled = !loading && token.isNotBlank(),
+                            enabled = !loading && token.isNotBlank() && consent,
                             modifier = Modifier.testTag("token_button"),
                         ) { Text("Войти по токену") }
                     }
@@ -333,7 +356,8 @@ fun LoginScreen(vm: AppViewModel) {
         }
         Spacer(Modifier.height(Spacing.m))
         Text(
-            "Приложение не является официальным клиентом и не связано с разработчиком оригинального ЦШО. " +
+            "«Орбита» — неофициальный клиент для работы с электронным дневником ЦШО (edu.orb.ru). " +
+                "Приложение не связано с оператором системы и не является официальным клиентом. " +
                 "Все данные остаются на устройстве.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -362,6 +386,10 @@ fun LoginScreen(vm: AppViewModel) {
                 TextButton(onClick = { demoOffer = null }) { Text("Отмена") }
             },
         )
+    }
+
+    if (showPrivacy) {
+        PrivacyPolicyDialog(onDismiss = { showPrivacy = false })
     }
 }
 

@@ -4,9 +4,13 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "accounts")
+@Entity(tableName = "accounts", indices = [Index("guidHash")])
 data class AccountEntity(
+    /** Зашифрованное значение guid (AES-GCM), первичный ключ. */
     @PrimaryKey val guid: String,
+    /** Ключевая HMAC-SHA256 от исходного guid для поиска без расшифровки. */
+    val guidHash: String = "",
+    /** Зашифрованное значение apikey (AES-GCM). */
     val apikey: String,
     val name: String,
     val grade: String,
@@ -15,7 +19,9 @@ data class AccountEntity(
     val schoolId: String,
     val role: String,
     val sex: String,
+    /** Зашифрованное значение sid (AES-GCM). */
     val sid: String,
+    /** Зашифрованное значение sessionId (AES-GCM). */
     val sessionId: String,
     val active: Boolean,
     val addedAt: Long,
@@ -72,6 +78,8 @@ data class GradeEntity(
     val isNew: Boolean,
     val seen: Boolean,
     val createdAt: Long,
+    val previousValue: Int? = null,
+    val isDeleted: Boolean = false,
 )
 
 @Entity(tableName = "subjects", primaryKeys = ["id"])

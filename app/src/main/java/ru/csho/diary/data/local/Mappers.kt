@@ -1,6 +1,5 @@
 package ru.csho.diary.data.local
 
-import ru.csho.diary.domain.model.Account
 import ru.csho.diary.domain.model.BellTime
 import ru.csho.diary.domain.model.Grade
 import ru.csho.diary.domain.model.GradeHistoryItem
@@ -12,38 +11,6 @@ import ru.csho.diary.domain.model.PeriodTotal
 import ru.csho.diary.domain.model.Role
 import ru.csho.diary.domain.model.Subject
 import ru.csho.diary.domain.model.TeacherNote
-
-fun AccountEntity.toDomain(): Account = Account(
-    guid = guid,
-    apikey = apikey,
-    name = name,
-    grade = grade,
-    school = school,
-    schoolGuid = schoolGuid,
-    schoolId = schoolId,
-    role = role.toRole(),
-    sex = sex,
-    sid = sid,
-    sessionId = sessionId,
-    active = active,
-    addedAt = addedAt,
-)
-
-fun Account.toEntity(): AccountEntity = AccountEntity(
-    guid = guid,
-    apikey = apikey,
-    name = name,
-    grade = grade,
-    school = school,
-    schoolGuid = schoolGuid,
-    schoolId = schoolId,
-    role = role.name,
-    sex = sex,
-    sid = sid,
-    sessionId = sessionId,
-    active = active,
-    addedAt = addedAt,
-)
 
 fun String.toRole(): Role = when (this) {
     "Учитель" -> Role.TEACHER
@@ -97,8 +64,10 @@ fun GradeEntity.toDomain(): Grade = Grade(
     value = value,
     weight = weight,
     typeName = typeName,
-    comment = comment,
+    comment = "",
     isNew = isNew,
+    previousValue = previousValue,
+    isDeleted = isDeleted,
 )
 
 fun SubjectEntity.toDomain(config: SubjectConfigEntity?): Subject = Subject(

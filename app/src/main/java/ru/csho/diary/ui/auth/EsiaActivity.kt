@@ -7,7 +7,6 @@ import android.net.Uri
 import android.util.Log
 import android.view.ViewGroup
 import android.webkit.CookieManager
-import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebStorage
@@ -54,8 +53,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import ru.csho.diary.AppGraph
 import ru.csho.diary.core.AppConfig
+import ru.csho.diary.data.remote.AppJson
 import ru.csho.diary.domain.model.AppSettings
 import ru.csho.diary.ui.theme.CshoTheme
 
@@ -67,8 +72,10 @@ import ru.csho.diary.ui.theme.CshoTheme
  *    иначе WebView приносит устаревшую сессию и ЕСИА отвечает «некорректный state».
  * 2. Каждый переход главного фрейма проверяется в [shouldOverrideUrlLoading]:
  *    из URL достаются `code`/`state`/`sid`, а из cookie — `X1_SSO`.
- * 3. Промежуточная HTML-форма с POST перехватывается JS-мостом: скрытые поля
- *    `code` и `state` читаются до отправки и передаются в приложение.
+ * 3. На страницах портала ЦШО (`edu.orb.ru`/`mp.edu.orb.ru`) параметры
+ *    скрытых полей формы читаются через `evaluateJavascript` с callback —
+ *    без JavascriptInterface; на страницах ввода пароля ЕСИА скрипты не
+ *    выполняются.
  * 4. `X1_SSO` обменивается на профиль через `journals/login`; сохраняется `guid`.
  * 5. Если портал сообщает об ошибке state, один раз пробуем резервный URL,
  *    затем показываем Snackbar с кнопкой «Попробовать снова».
@@ -134,7 +141,8 @@ class EsiaActivity : ComponentActivity() {
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
+    @Suppress("DEPRECATION")
+    @SuppressLint("SetJavaScriptEnabled")
     private fun createWebView(context: Context): WebView {
         val manager = CookieManager.getInstance()
         manager.setAcceptCookie(true)
@@ -148,16 +156,19 @@ class EsiaActivity : ComponentActivity() {
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
-                databaseEnabled = true
+                databaseEnabled = false
                 loadsImagesAutomatically = true
-                javaScriptCanOpenWindowsAutomatically = true
+                javaScriptCanOpenWindowsAutomatically = false
                 setSupportMultipleWindows(false)
+                allowFileAccess = false
+                allowContentAccess = false
+                allowFileAccessFromFileURLs = false
+                allowUniversalAccessFromFileURLs = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 cacheMode = WebSettings.LOAD_DEFAULT
-                mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             }
-            addJavascriptInterface(PortalBridge(), "CshoBridge")
             webViewClient = PortalClient()
         }
         manager.setAcceptThirdPartyCookies(view, true)
@@ -194,7 +205,7 @@ class EsiaActivity : ComponentActivity() {
             manager.flush()
             view.post {
                 val url = startUrls.getOrElse(startUrlIndex) { AppConfig.ESIA_START_URL }
-                Log.i(TAG, "ESIA start: $url")
+                Log.i(TAG, "ESIA start: ${url.substringBefore('?')}")
                 view.loadUrl(url)
             }
         }
@@ -214,17 +225,29 @@ class EsiaActivity : ComponentActivity() {
         ): Boolean {
             if (!request.isForMainFrame) return false
             val url = request.url
-            val host = url.host.orEmpty()
 
-            if (isTrustedHost(host)) {
+            if (isTrustedUrl(url)) {
                 return inspectUrl(url)
             }
 
-            // Внешние ссылки (помощь, политика) открываем в браузере.
+            // Сторонние https-ссылки (помощь, политика и т.п.) открываем в браузере,
+            // а http://, file://, javascript: и остальные схемы блокируем.
+            return handleExternalUrl(url)
+        }
+
+        private fun handleExternalUrl(uri: Uri): Boolean {
+            val scheme = uri.scheme?.lowercase()
+            // Во внешний браузер — только сторонние HTTPS-ссылки.
+            // http://, file://, javascript: и остальные схемы блокируем.
+            if (scheme != "https") return true
             return runCatching {
-                startActivity(Intent(Intent.ACTION_VIEW, url))
+                val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(intent)
                 true
-            }.getOrDefault(false)
+            }.getOrDefault(true)
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
@@ -236,7 +259,7 @@ class EsiaActivity : ComponentActivity() {
 
         override fun onPageCommitVisible(view: WebView, url: String?) {
             super.onPageCommitVisible(view, url)
-            probePage(view)
+            probePage(view, url)
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
@@ -246,7 +269,7 @@ class EsiaActivity : ComponentActivity() {
             // Редиректы разбираются в shouldOverrideUrlLoading; здесь только
             // проверяем cookie и скрытые поля формы на уже загруженной странице.
             checkCookie(url)
-            probePage(view)
+            probePage(view, url)
         }
 
         override fun onReceivedError(
@@ -260,28 +283,6 @@ class EsiaActivity : ComponentActivity() {
                 loading = false,
             )
             errors.tryEmit("Нет соединения с порталом Госуслуг.")
-        }
-    }
-
-    /** JS-мост: читает скрытые поля формы и текст страницы, не отдавая токены в лог. */
-    private inner class PortalBridge {
-        @JavascriptInterface
-        fun onAuthParams(code: String?, state: String?, url: String?) {
-            runOnUiThread {
-                if (!code.isNullOrBlank()) lastCode = code
-                if (!state.isNullOrBlank()) lastState = state
-                Log.d(
-                    TAG,
-                    "form callback: code=${code?.length ?: 0}, state=${state?.length ?: 0}, " +
-                        "host=${runCatching { Uri.parse(url.orEmpty()).host }.getOrNull().orEmpty()}",
-                )
-                checkCookie(url.orEmpty())
-            }
-        }
-
-        @JavascriptInterface
-        fun onPageProblem(text: String?) {
-            runOnUiThread { onPortalProblem(text.orEmpty()) }
         }
     }
 
@@ -347,9 +348,55 @@ class EsiaActivity : ComponentActivity() {
         }
     }
 
-    private fun probePage(view: WebView) {
-        view.evaluateJavascript(PROBE_SCRIPT, null)
+    /**
+     * Читает скрытые поля формы и текст ошибки через `evaluateJavascript` с
+     * callback. Выполняется только на HTTPS-страницах портала ЦШО
+     * (`edu.orb.ru`/`mp.edu.orb.ru`); на страницах входа ЕСИА и любых
+     * остальных хостах скрипт не запускается.
+     */
+    private fun probePage(view: WebView, url: String?) {
+        if (handled || url.isNullOrBlank()) return
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        if (!isPortalPage(uri)) return
+
+        view.evaluateJavascript(PROBE_SCRIPT) { result ->
+            if (handled || result.isNullOrBlank() || result == "null") return@evaluateJavascript
+            runCatching {
+                val root = AppJson.instance.parseToJsonElement(result).jsonObject
+                val problem = root.string("problem")
+                if (problem.isNotBlank()) onPortalProblem(problem)
+                if (handled) return@runCatching
+
+                val code = root.string("code")
+                val state = root.string("state")
+                val pageUrl = root.string("url").ifBlank { url }
+                if (code.isNotBlank()) lastCode = code
+                if (state.isNotBlank()) lastState = state
+                if (code.isNotBlank() || state.isNotBlank()) {
+                    Log.d(
+                        TAG,
+                        "form fields: code=${code.length}, state=${state.length}, " +
+                            "host=${runCatching { Uri.parse(pageUrl).host }.getOrNull().orEmpty()}",
+                    )
+                    checkCookie(pageUrl)
+                }
+            }
+        }
     }
+
+    private fun JsonObject.string(key: String): String =
+        (get(key) as? JsonPrimitive)?.contentOrNull.orEmpty()
+
+    /** Страницы портала ЦШО (*.orb.ru), на которых допустим разбор скриптом. */
+    private fun isPortalPage(uri: Uri): Boolean {
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        val host = uri.host?.lowercase() ?: return false
+        return matchesDomain(host, "orb.ru")
+    }
+
+    private fun matchesDomain(host: String, domain: String): Boolean =
+        host.equals(domain, ignoreCase = true) ||
+            host.endsWith(".$domain", ignoreCase = true)
 
     private fun onPortalProblem(text: String) {
         if (handled || !STATE_ERROR.containsMatchIn(text)) return
@@ -369,7 +416,7 @@ class EsiaActivity : ComponentActivity() {
         if (handled || sid.isBlank()) return
         handled = true
         Log.i(TAG, "exchange session from $source, length=${sid.length}")
-        ui = ui.copy(status = "Входим в ЦШО…", loading = true)
+        ui = ui.copy(status = "Входим в дневник…", loading = true)
         webView?.stopLoading()
 
         lifecycleScope.launch {
@@ -410,7 +457,6 @@ class EsiaActivity : ComponentActivity() {
         webView?.let { view ->
             runCatching {
                 view.stopLoading()
-                view.removeJavascriptInterface("CshoBridge")
                 view.destroy()
             }
         }
@@ -418,15 +464,15 @@ class EsiaActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private fun isTrustedHost(host: String): Boolean {
-        if (host.isBlank()) return false
-        // Все поддомены orb.ru и Госуслуг участвуют в цепочке редиректов ЕСИА:
-        // de./mp./edu. и esia./lk.esia. Нельзя открывать их во внешнем браузере,
-        // иначе cookie X1_SSO останется в другом процессе и вход оборвётся.
-        return host == "orb.ru" ||
-            host.endsWith(".orb.ru") ||
-            host == "gosuslugi.ru" ||
-            host.endsWith(".gosuslugi.ru")
+    /**
+     * HTTPS-адреса ЦШО/ЕСИА/Госуслуг, которые должны открываться внутри
+     * WebView: все поддомены orb.ru, gosuslugi.ru и gu-st.ru участвуют в
+     * цепочке редиректов входа, и их нельзя отдавать внешнему браузеру.
+     */
+    private fun isTrustedUrl(uri: Uri): Boolean {
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        val host = uri.host?.lowercase() ?: return false
+        return TRUSTED_DOMAINS.any { domain -> matchesDomain(host, domain) }
     }
 
     private data class EsiaUiState(
@@ -437,6 +483,13 @@ class EsiaActivity : ComponentActivity() {
     companion object {
         private const val TAG = "Esia"
 
+        /** Домены (включая все поддомены), которые открываются внутри WebView. */
+        private val TRUSTED_DOMAINS = listOf(
+            "orb.ru",
+            "gosuslugi.ru",
+            "gu-st.ru",
+        )
+
         /** Ошибки, после которых `state` заведомо недействителен. */
         private val STATE_ERROR = Regex(
             "(некорректн|неверн|недействительн)[а-яё\\s]*state|" +
@@ -446,29 +499,30 @@ class EsiaActivity : ComponentActivity() {
         )
 
         /**
-         * Проверяет URL/скрытые поля формы и текст ошибки. Ничего не логирует
-         * и не возвращает наружу — только вызывает методы моста.
+         * Возвращает JSON-объект с текстом страницы (для поиска ошибки state),
+         * скрытыми полями формы и текущим URL. Ничего не отправляет наружу:
+         * результат приходит только в callback `evaluateJavascript`.
+         * Выполняется исключительно на доверенных HTTPS-страницах ЦШО.
          */
         private val PROBE_SCRIPT = """
             (function () {
               try {
                 var text = (document.body && document.body.innerText) || '';
-                var bad = /(некорректн|неверн|недействительн)[а-яё\s]*state|invalid\s+state|state[^\n]{0,60}(не совпадает|устарел|некорректен)/i;
-                if (bad.test(text)) {
-                  CshoBridge.onPageProblem(text.slice(0, 300));
-                  return;
-                }
                 var out = {};
                 var inputs = document.querySelectorAll('input[name]');
                 for (var i = 0; i < inputs.length; i++) {
-                  out[inputs[i].name] = inputs[i].value;
+                  var name = String(inputs[i].name);
+                  if (/^(code|state|sid)$/i.test(name)) {
+                    out[name.toLowerCase()] = inputs[i].value || '';
+                  }
                 }
-                var code = out.code || out.Code || out.sid || '';
-                var state = out.state || out.State || '';
-                if (code || state) {
-                  CshoBridge.onAuthParams(code, state, location.href);
-                }
-              } catch (e) { }
+                return {
+                  problem: text.slice(0, 300),
+                  code: out.code || out.sid || '',
+                  state: out.state || '',
+                  url: location.href
+                };
+              } catch (e) { return null; }
             })();
         """.trimIndent()
     }

@@ -22,3 +22,9 @@
 
 # Glance
 -keep class androidx.glance.** { *; }
+
+# В release не тащим отладочные логи в APK.
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+}

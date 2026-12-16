@@ -3,22 +3,23 @@ package ru.csho.diary.data.demo
 import android.content.Context
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import ru.csho.diary.core.DateTools
 import ru.csho.diary.core.DemoConfig
-import ru.csho.diary.data.local.AccountEntity
+import ru.csho.diary.data.local.AccountStore
 import ru.csho.diary.data.local.BellEntity
 import ru.csho.diary.data.local.CshoDatabase
 import ru.csho.diary.data.local.GradeEntity
 import ru.csho.diary.data.local.LessonEntity
+import ru.csho.diary.data.local.NoteEntity
 import ru.csho.diary.data.local.PeriodEntity
 import ru.csho.diary.data.local.PeriodTotalEntity
 import ru.csho.diary.data.local.SubjectEntity
 import ru.csho.diary.data.local.SyncMetaEntity
-import ru.csho.diary.data.local.toDomain
 import ru.csho.diary.data.remote.AccountHolder
 import ru.csho.diary.data.remote.AppJson
 import ru.csho.diary.data.remote.dto.ApiEnvelope
@@ -55,6 +56,7 @@ data class DemoSeed(
 class DemoManager(
     private val context: Context,
     private val db: CshoDatabase,
+    private val accountStore: AccountStore,
     private val auth: AuthRepository,
     private val settings: SettingsRepository,
 ) {
@@ -67,18 +69,18 @@ class DemoManager(
         val current = settings.current()
         if (current.demoMode) {
             val account = ensureDemoAccount()
-            db.accountDao().makeActive(account.guid)
+            accountStore.makeActive(account.guid)
             AccountHolder.account = account
             if (db.lessonDao().range(account.guid, "01.01.2000", "31.12.2100").isEmpty()) {
                 seed(account, reset = false)
             }
         } else {
             // Демо-аккаунт не должен попадать в список реальных профилей.
-            if (db.accountDao().byGuid(DemoConfig.GUID) != null) {
-                db.accountDao().delete(DemoConfig.GUID)
+            if (accountStore.byGuid(DemoConfig.GUID) != null) {
+                accountStore.delete(DemoConfig.GUID)
             }
-            if (db.accountDao().active() == null) {
-                db.accountDao().all().firstOrNull()?.let { db.accountDao().makeActive(it.guid) }
+            if (accountStore.active() == null) {
+                accountStore.all().firstOrNull()?.let { accountStore.makeActive(it.guid) }
             }
         }
     }
@@ -88,15 +90,11 @@ class DemoManager(
         val account = buildAccount(seedData)
         val previous = auth.currentBlocking()?.guid.orEmpty()
         val prevGuid = if (previous == DemoConfig.GUID) settings.demoPrevActiveGuid() else previous
-        settings.setDemoSession(
-            prevActiveGuid = prevGuid,
-            guid = account.guid,
-            apikey = account.apikey,
-            sid = account.sid,
-            sessionId = account.sessionId,
-        )
-        db.accountDao().upsert(account.toEntity())
-        db.accountDao().makeActive(account.guid)
+        // В DataStore храним только возврат к предыдущему профилю: сами
+        // демо-токены не persist-ятся и при необходимости строятся заново.
+        settings.setDemoSession(prevGuid)
+        accountStore.upsert(account)
+        accountStore.makeActive(account.guid)
         try {
             seed(account, reset = false)
         } catch (t: Throwable) {
@@ -111,19 +109,18 @@ class DemoManager(
     suspend fun exitDemo(): Account? = withContext(NonCancellable) {
         val previous = settings.demoPrevActiveGuid()
         settings.clearDemoSession()
-        db.accountDao().delete(DemoConfig.GUID)
+        accountStore.delete(DemoConfig.GUID)
         val target = if (previous.isNotBlank()) {
-            db.accountDao().byGuid(previous)
+            accountStore.byGuid(previous)
         } else {
-            db.accountDao().all().firstOrNull()
+            accountStore.all().firstOrNull()
         }
         if (target != null) {
-            db.accountDao().makeActive(target.guid)
-            val domain = target.toDomain()
-            AccountHolder.account = domain
-            domain
+            accountStore.makeActive(target.guid)
+            AccountHolder.account = target
+            target
         } else {
-            db.accountDao().clearActive()
+            accountStore.clearActive()
             AccountHolder.account = null
             null
         }
@@ -133,23 +130,23 @@ class DemoManager(
         if (!isEnabled()) return@withContext
         clearAllDemoData()
         val account = ensureDemoAccount()
-        db.accountDao().makeActive(account.guid)
+        accountStore.makeActive(account.guid)
         AccountHolder.account = account
         seed(account, reset = true)
     }
 
     private suspend fun ensureDemoAccount(): Account {
-        val existing = db.accountDao().byGuid(DemoConfig.GUID)?.toDomain()
+        val existing = accountStore.byGuid(DemoConfig.GUID)
         if (existing != null) {
             // Обновляем название/класс на случай изменения фикстуры.
             val seed = loadSeed()
             val account = buildAccount(seed)
-            db.accountDao().upsert(account.toEntity())
+            accountStore.upsert(account)
             return account
         }
         val seed = loadSeed()
         val account = buildAccount(seed)
-        db.accountDao().upsert(account.toEntity())
+        accountStore.upsert(account)
         return account
     }
 
@@ -266,6 +263,53 @@ class DemoManager(
         }
         if (bells.isNotEmpty()) db.bellDao().upsertAll(bells)
 
+        // Демо-заметки: показывают, как выглядят записи, дела и ссылки.
+        if (db.noteDao().observeAll(account.guid).first().isEmpty()) {
+            val demoNotes = listOf(
+                Triple(
+                    "Подготовка к контрольной",
+                    "Повторить формулы по физике и решить задачи 245–248.",
+                    0,
+                ),
+                Triple(
+                    "Формулы по физике",
+                    "Кинематика: s = v₀t + at²/2, v = v₀ + at. Повторить перед самостоятельной работой.",
+                    0,
+                ),
+                Triple(
+                    "Конспект по биологии",
+                    "§ 14: строение клетки, органоиды и их функции. Заполнить таблицу в тетради.",
+                    0,
+                ),
+                Triple(
+                    "Что принести на ИЗО",
+                    "Акварель, кисти и альбом формата А4. Не забыть сдать работу до пятницы.",
+                    1,
+                ),
+                Triple(
+                    "Идея для проекта",
+                    "Сделать приложение-дневник с офлайн-режимом и виджетами на главный экран.",
+                    2,
+                ),
+            )
+            demoNotes.forEachIndexed { index, (title, body, noteKind) ->
+                db.noteDao().upsert(
+                    NoteEntity(
+                        id = "demo-note-$index",
+                        accountId = account.guid,
+                        title = title,
+                        body = body,
+                        subjectGuid = "",
+                        subjectName = "",
+                        kind = noteKind,
+                        pinned = index == 0,
+                        createdAt = now - index * 86_400_000L,
+                        updatedAt = now - index * 3_600_000L,
+                    ),
+                )
+            }
+        }
+
         db.syncMetaDao().upsert(
             SyncMetaEntity(
                 id = "${account.guid}-last_sync",
@@ -355,7 +399,7 @@ class DemoManager(
                 value = value,
                 weight = mark.weight.takeIf { it > 0.0 } ?: 1.0,
                 typeName = mark.longName.ifBlank { mark.gradeTypeName },
-                comment = mark.longName,
+                comment = "",
                 isNew = runCatching {
                     DateTools.parseDate(resolved)?.let { it >= LocalDate.now().minusDays(7) } ?: false
                 }.getOrDefault(false),
@@ -385,20 +429,4 @@ class DemoManager(
         }
         return value.ifBlank { DateTools.format(LocalDate.now()) }
     }
-
-    private fun Account.toEntity(): AccountEntity = AccountEntity(
-        guid = guid,
-        apikey = apikey,
-        name = name,
-        grade = grade,
-        school = school,
-        schoolGuid = schoolGuid,
-        schoolId = schoolId,
-        role = role.name,
-        sex = sex,
-        sid = sid,
-        sessionId = sessionId,
-        active = active,
-        addedAt = addedAt,
-    )
 }

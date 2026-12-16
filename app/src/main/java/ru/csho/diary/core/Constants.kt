@@ -39,8 +39,10 @@ object AppConfig {
     /** Публичный ключ клиента из оригинального APK (не является секретом пользователя). */
     const val PUBLIC_API_KEY = "f1xp2e0i9qb4p0dfx1p2z8tvaonc"
     const val ALT_API_KEY = "gqhy671nmn3478fhsdjf4f09f45sf4fg4lf842d1"
-    const val APP_LABEL = "ЦШО"
-    const val APP_FULL_NAME = "Цифровая школа Оренбуржья"
+    const val APP_LABEL = "Орбита"
+    const val APP_FULL_NAME = "Электронный дневник"
+    const val PRIVACY_URL = "https://chso.kirillnk.cc.cd/privacy.html"
+    const val SUPPORT_URL = "https://github.com/kirillnk01/csho/issues"
     const val USER_AGENT = "CshoDiary/1.0 (Android; offline-first)"
     const val CONNECT_TIMEOUT_SECONDS = 9L
     const val READ_TIMEOUT_SECONDS = 9L
@@ -60,7 +62,12 @@ object AppConfig {
     const val WORK_GRADES = "csho-grades"
     const val WORK_HOMEWORK = "csho-homework"
     const val WORK_SCHEDULE = "csho-schedule"
+    const val WORK_RESULTS = "csho-results"
     const val WORK_BACKUP = "csho-backup"
+
+    /** Публичный Google Документ с объявлениями. Замените ссылку на свою. */
+    const val ANNOUNCEMENT_DOC_URL =
+        "https://docs.google.com/document/d/1bZDNh_XFElbTR2KX4RGNJ1czhL1E2E-N8hveiXENXa0/edit?tab=t.0"
 }
 
 object DateTools {

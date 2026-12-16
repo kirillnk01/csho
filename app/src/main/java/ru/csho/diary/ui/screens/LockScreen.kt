@@ -100,7 +100,7 @@ fun LockScreen(vm: AppViewModel, onUnlocked: () -> Unit) {
                 },
             )
             val info = BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Вход в ЦШО")
+                .setTitle("Вход в Орбиту")
                 .setSubtitle("Подтвердите личность")
                 .setNegativeButtonText("Использовать PIN")
                 .setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK)
@@ -144,7 +144,7 @@ fun LockScreen(vm: AppViewModel, onUnlocked: () -> Unit) {
             }
             Spacer(Modifier.height(Spacing.l))
             Text(
-                account?.shortName ?: "ЦШО",
+                account?.shortName ?: "Орбита",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,

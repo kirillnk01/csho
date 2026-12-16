@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <files-path name="backups" path="backups/" />
-    <files-path name="notes" path="notes/" />
-    <cache-path name="cache" path="." />
-    <cache-path name="updates" path="updates/" />
-    <external-files-path name="external" path="." />
+    <!-- Только каталоги, которые реально отдаются через FileProvider. -->
+    <cache-path name="reports" path="reports/" />
+    <external-files-path name="pictures" path="Pictures/csho/" />
 </paths>

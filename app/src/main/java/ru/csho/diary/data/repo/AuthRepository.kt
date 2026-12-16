@@ -15,10 +15,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import ru.csho.diary.core.AppConfig
 import ru.csho.diary.core.DateTools
 import ru.csho.diary.core.DemoConfig
-import ru.csho.diary.data.local.AccountEntity
-import ru.csho.diary.data.local.CshoDatabase
-import ru.csho.diary.data.local.toDomain
-import ru.csho.diary.data.local.toEntity
+import ru.csho.diary.data.local.AccountStore
 import ru.csho.diary.data.remote.AccountHolder
 import ru.csho.diary.data.remote.AppJson
 import ru.csho.diary.data.remote.DiaryApi
@@ -28,28 +25,25 @@ import ru.csho.diary.domain.model.LoginOutcome
 import ru.csho.diary.domain.model.Role
 
 class AuthRepository(
-    private val db: CshoDatabase,
+    private val accountStore: AccountStore,
     private val api: DiaryApi,
     private val network: NetworkFactory,
 ) {
     private val refreshMutex = Mutex()
     private var lastRefreshAt = 0L
 
-    val accounts: Flow<List<Account>> = db.accountDao().observeAll().map { list ->
-        list.map { it.toDomain() }
-    }
+    val accounts: Flow<List<Account>> = accountStore.observeAll()
 
-    val activeAccount: Flow<Account?> = db.accountDao().observeActive()
-        .map { it?.toDomain() }
+    val activeAccount: Flow<Account?> = accountStore.observeActive()
         .onEach { AccountHolder.account = it }
 
     suspend fun bootstrap() {
-        val active = db.accountDao().active()?.toDomain()
+        val active = accountStore.active()
         AccountHolder.account = active
         network.refreshHook = { refreshSession() }
     }
 
-    suspend fun current(): Account? = db.accountDao().active()?.toDomain()
+    suspend fun current(): Account? = accountStore.active()
 
     /** Синхронный доступ к активному профилю для сетевых перехватчиков и репозиториев. */
     fun currentBlocking(): Account? = AccountHolder.account
@@ -229,15 +223,23 @@ class AuthRepository(
             }
             school.userParticipants.forEach { participant ->
                 if (participant.sysGuid.isNotBlank() && seen.add(participant.sysGuid)) {
+                    // USER_PARTICIPANTS — это дети/ученики, привязанные к
+                    // аккаунту родителя. Каждый из них становится отдельным
+                    // профилем дневника, чтобы переключаться без повторного
+                    // входа через Госуслуги.
                     result += Account(
                         guid = participant.sysGuid,
                         apikey = AppConfig.PUBLIC_API_KEY,
-                        name = participant.fullName,
+                        name = participant.fullName.ifBlank { data.fullName },
                         grade = participant.grade?.name.orEmpty(),
-                        school = schoolInfo?.shortName?.ifBlank { schoolInfo.name }.orEmpty(),
-                        schoolGuid = schoolInfo?.sysGuid.orEmpty(),
-                        schoolId = schoolInfo?.id?.toString().orEmpty(),
-                        role = Role.PARENT,
+                        school = schoolInfo?.shortName?.ifBlank { schoolInfo.name }
+                            ?: participant.grade?.school?.shortName?.ifBlank { participant.grade?.school?.name.orEmpty() }
+                            ?: "",
+                        schoolGuid = schoolInfo?.sysGuid
+                            ?: participant.grade?.school?.sysGuid.orEmpty(),
+                        schoolId = schoolInfo?.id?.toString()
+                            ?: participant.grade?.school?.id?.toString().orEmpty(),
+                        role = Role.STUDENT,
                         sex = participant.sex,
                         sid = sid,
                         sessionId = data.sessionId,
@@ -251,30 +253,30 @@ class AuthRepository(
     }
 
     private suspend fun persist(accounts: List<Account>, activeGuid: String) {
-        accounts.forEach { db.accountDao().upsert(it.toEntity()) }
-        db.accountDao().makeActive(activeGuid)
-        val active = db.accountDao().byGuid(activeGuid)?.toDomain()
+        accounts.forEach { accountStore.upsert(it) }
+        accountStore.makeActive(activeGuid)
+        val active = accountStore.byGuid(activeGuid)
         AccountHolder.account = active
     }
 
     suspend fun switchTo(guid: String) {
-        db.accountDao().makeActive(guid)
-        AccountHolder.account = db.accountDao().byGuid(guid)?.toDomain()
+        accountStore.makeActive(guid)
+        AccountHolder.account = accountStore.byGuid(guid)
     }
 
     suspend fun updateProfile(guid: String, name: String, grade: String, school: String) {
-        db.accountDao().updateProfile(guid, name, grade, school)
-        AccountHolder.account = db.accountDao().byGuid(guid)?.toDomain()
+        accountStore.updateProfile(guid, name, grade, school)
+        AccountHolder.account = accountStore.byGuid(guid)
     }
 
     suspend fun delete(guid: String) {
-        val wasActive = db.accountDao().byGuid(guid)?.active == true
-        db.accountDao().delete(guid)
+        val wasActive = accountStore.byGuid(guid)?.active == true
+        accountStore.delete(guid)
         if (wasActive) {
-            val next = db.accountDao().all().firstOrNull()
+            val next = accountStore.all().firstOrNull()
             if (next != null) {
-                db.accountDao().makeActive(next.guid)
-                AccountHolder.account = db.accountDao().byGuid(next.guid)?.toDomain()
+                accountStore.makeActive(next.guid)
+                AccountHolder.account = accountStore.byGuid(next.guid)
             } else {
                 AccountHolder.account = null
             }
@@ -282,7 +284,7 @@ class AuthRepository(
     }
 
     suspend fun logoutEverywhere() {
-        db.accountDao().clearActive()
+        accountStore.clearActive()
         AccountHolder.account = null
     }
 
@@ -304,8 +306,20 @@ class AuthRepository(
                 )
                 if (response.success) {
                     val sessionId = response.data?.sessionId.orEmpty()
-                    db.accountDao().updateSession(account.guid, account.sid, sessionId)
-                    AccountHolder.account = db.accountDao().byGuid(account.guid)?.toDomain()
+                    // Один вход родителя создаёт несколько детских профилей
+                    // с общим sid. Обновляем сессию у всех, иначе после
+                    // переключения ребёнка запросы уйдут с протухшим токеном.
+                    val siblings = accountStore.all()
+                        .filter { it.sid.isNotBlank() && it.sid == account.sid }
+                    val targets = siblings.ifEmpty { listOf(account) }
+                    targets.forEach { sibling ->
+                        accountStore.updateSession(
+                            sibling.guid,
+                            sibling.sid,
+                            sessionId.ifBlank { sibling.sessionId },
+                        )
+                    }
+                    AccountHolder.account = accountStore.byGuid(account.guid)
                     true
                 } else {
                     false

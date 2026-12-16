@@ -106,24 +106,12 @@ fun ActionPill(
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     accent: Boolean = false,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = 900f),
-        label = "pillScale",
-    )
-    val bg by animateColorAsState(
-        targetValue = if (pressed) container.copy(alpha = 0.85f) else container,
-        label = "pillColor",
-    )
     Row(
         modifier = modifier
-            .scale(scale)
             .height(if (accent) 52.dp else 44.dp)
             .clip(CircleShape)
-            .background(bg)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .background(container)
+            .bounceClick(onClick = onClick)
             .padding(horizontal = if (accent) 22.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -158,7 +146,7 @@ fun ChoicePill(
             .height(40.dp)
             .clip(CircleShape)
             .background(if (selected) scheme.primary else scheme.surfaceContainerHigh.copy(alpha = 0.7f))
-            .clickable(onClick = onClick)
+            .bounceClick(onClick = onClick)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

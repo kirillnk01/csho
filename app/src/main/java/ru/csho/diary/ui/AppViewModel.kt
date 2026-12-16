@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -96,7 +97,23 @@ class AppViewModel(private val graph: AppGraph) : ViewModel() {
     private val _lockChecked = MutableStateFlow(false)
     val lockChecked: StateFlow<Boolean> = _lockChecked
 
+    /** Объявления из Google Документа; пустой список — баннер скрыт. */
+    private val _announcements = MutableStateFlow<List<ru.csho.diary.data.repo.Announcement>>(emptyList())
+
+    /**
+     * Баннеры на главной: автоматические итоги четверти в конце периода
+     * (около 30-го числа) плюс объявления из Google Документа.
+     */
+    val announcements: StateFlow<List<ru.csho.diary.data.repo.Announcement>> =
+        combine(_announcements, graph.diary.periods()) { remote, periods ->
+            val auto = ru.csho.diary.domain.QuarterResults.current(periods, DateTools.today())
+                ?.let { info -> ru.csho.diary.data.repo.Announcement(info.text, info.url) }
+            if (auto == null) remote
+            else listOf(auto) + remote.filterNot { it.text == auto.text && it.url == auto.url }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     init {
+        refreshAnnouncements()
         viewModelScope.launch {
             graph.settings.settings
                 .map { it.hasPin }
@@ -122,6 +139,12 @@ class AppViewModel(private val graph: AppGraph) : ViewModel() {
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 12)
     val events = _events.asSharedFlow()
 
+    fun refreshAnnouncements() {
+        viewModelScope.launch {
+            _announcements.value = graph.announcements.load()
+        }
+    }
+
     private val _diagnostics = MutableStateFlow<List<DiagnosticStep>>(emptyList())
     val diagnostics: StateFlow<List<DiagnosticStep>> = _diagnostics
 
@@ -131,6 +154,7 @@ class AppViewModel(private val graph: AppGraph) : ViewModel() {
         val newGrades: List<Grade>,
         val subjects: List<Subject>,
         val totals: List<PeriodTotal>,
+        val allGrades: List<Grade>,
     )
 
     private val _homeDate = MutableStateFlow(DateTools.todayString())
@@ -207,29 +231,62 @@ class AppViewModel(private val graph: AppGraph) : ViewModel() {
                 val todayDate = DateTools.parseDate(selectedDate) ?: DateTools.today()
                 val today = DateTools.format(todayDate)
                 val tomorrow = DateTools.format(todayDate.plusDays(1))
-                val core: Flow<DashboardCore> = combine(
+                val baseCore: Flow<DashboardCore> = combine(
                     graph.diary.lessonFlow(today),
                     graph.diary.lessonFlow(tomorrow),
                     graph.diary.newGrades(),
                     graph.diary.subjects(),
                     graph.diary.periodTotals(),
                 ) { lessons, tomorrowLessons, grades, subjects, totals ->
-                    DashboardCore(lessons, tomorrowLessons, grades, subjects, totals)
+                    DashboardCore(lessons, tomorrowLessons, grades, subjects, totals, emptyList())
                 }
+                val core: Flow<DashboardCore> = combine(
+                    baseCore,
+                    graph.diary.allGrades(),
+                ) { data, allGrades -> data.copy(allGrades = allGrades) }
                 combine(core, graph.diary.periods(), settings) { data, periods, appSettings ->
-                    val visibleSubjects = data.subjects.filterNot { it.hidden }
-                    val averages = visibleSubjects.map { it.average }.filter { it > 0 }
-                    val average = if (averages.isEmpty()) 0.0 else averages.average()
-                    val today = DateTools.today()
-                    val holiday = HolidayCalculator.currentOrNext(
-                        today = today,
-                        ranges = HolidayCalculator.ranges(
-                            periods = periods,
-                            today = today,
-                            customStart = DateTools.parseDate(appSettings.holidayDate),
-                            customName = appSettings.holidayName,
-                        ),
+                    // Единый расчёт для главной: текущий активный период,
+                    // те же веса и округление, что на экране «Оценки».
+                    val activePeriod = ru.csho.diary.domain.GradeCalculator.activePeriod(
+                        periods = periods,
+                        today = DateTools.today(),
+                        savedKind = appSettings.periodKind,
+                        savedSysGuid = appSettings.periodSysGuid,
+                        preferQuarter = true,
                     )
+                    val stats = ru.csho.diary.domain.GradeCalculator.statsFor(
+                        subjects = data.subjects,
+                        allGrades = data.allGrades,
+                        period = activePeriod,
+                    )
+                    val visibleSubjects = stats.subjects.map { it.subject }
+                    val average = stats.average
+                    val today = DateTools.today()
+                    val ranges = HolidayCalculator.ranges(
+                        periods = periods,
+                        today = today,
+                        customStart = DateTools.parseDate(appSettings.holidayDate),
+                        customName = appSettings.holidayName,
+                    )
+                    val holiday = HolidayCalculator.currentOrNext(today = today, ranges = ranges)
+                    val holidayProgress = holiday?.let { info ->
+                        val start = info.range.start
+                        val end = info.range.end
+                        if (info.active) {
+                            val total = java.time.temporal.ChronoUnit.DAYS.between(start, end).coerceAtLeast(1)
+                            val passed = java.time.temporal.ChronoUnit.DAYS.between(start, today)
+                            (passed.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                        } else {
+                            val anchor = ranges
+                                .filter { !it.end.isAfter(today) && !it.start.isAfter(today) }
+                                .maxByOrNull { it.end }
+                                ?.end
+                                ?: start.minusDays(45)
+                            val total = java.time.temporal.ChronoUnit.DAYS.between(anchor, start).coerceAtLeast(1)
+                            val passed = java.time.temporal.ChronoUnit.DAYS.between(anchor, today)
+                            (passed.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                        }
+                    } ?: 0f
                     val next = data.lessons.firstOrNull { lesson ->
                         DateTools.parseTime(lesson.timeBegin)?.let { it >= LocalTime.now() } ?: false
                     } ?: data.lessons.firstOrNull()
@@ -240,7 +297,7 @@ class AppViewModel(private val graph: AppGraph) : ViewModel() {
                         newGrades = data.newGrades,
                         homeworkLeft = (data.lessons + data.tomorrow)
                             .filter { it.homework.isNotBlank() && it.status != HomeworkStatus.DONE },
-                        average = (average * 100).toInt() / 100.0,
+                        average = average,
                         subjects = visibleSubjects,
                         periodTotals = data.totals,
                         holidayDays = holiday?.days,
@@ -249,6 +306,7 @@ class AppViewModel(private val graph: AppGraph) : ViewModel() {
                             "${DateTools.formatShort(range.start)} – ${DateTools.formatShort(range.end)}"
                         }.orEmpty(),
                         holidayActive = holiday?.active == true,
+                        holidayProgress = holidayProgress,
                         nextLesson = next,
                     )
                 }
@@ -368,14 +426,39 @@ class AppViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun deleteAccount(guid: String) {
         viewModelScope.launch {
+            // Удаляем не только профиль, но и все связанные локальные данные:
+            // оценки, расписание, заметки, архив и служебные записи.
+            runCatching { graph.notes.clearAccountData(guid) }
             graph.auth.delete(guid)
-            _events.emit("Профиль удалён")
+            _events.emit("Профиль и все данные удалены")
         }
     }
 
     fun completeOnboarding() {
         viewModelScope.launch {
             graph.settings.completeOnboarding()
+        }
+    }
+
+    /** Настройка PIN, биометрии и тревожного PIN на шаге безопасности онбординга. */
+    suspend fun applyOnboardingSecurity(
+        pin: String,
+        biometric: Boolean,
+        panicPin: String,
+    ): Boolean {
+        return try {
+            if (pin.isNotBlank() && !graph.settings.setPin(pin)) return false
+            graph.settings.setBiometric(biometric && pin.isNotBlank())
+            if (panicPin.isNotBlank()) {
+                if (panicPin == pin) return false
+                if (!graph.settings.setDecoyPin(panicPin)) return false
+                graph.settings.setPanicEnabled(true)
+            } else {
+                graph.settings.setPanicEnabled(false)
+            }
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 

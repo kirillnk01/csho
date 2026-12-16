@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Widgets
@@ -101,6 +102,7 @@ fun ToolsScreen(navigate: (String) -> Unit) {
             SectionHeader(title = "Учёба")
         ToolRow(
             left = ToolSpec(Icons.Rounded.Calculate, "Калькулятор", "Что нужно до цели", "calculator"),
+            right = ToolSpec(Icons.Rounded.Insights, "Итоги и табель", "Четверть, триместр и год", "tabel"),
             navigate = navigate,
         )
         ToolRow(
@@ -109,7 +111,7 @@ fun ToolsScreen(navigate: (String) -> Unit) {
             navigate = navigate,
         )
         ToolRow(
-            left = ToolSpec(Icons.Rounded.Groups, "Учителя", "Кабинеты и заметки", "teachers"),
+            left = ToolSpec(Icons.Rounded.Groups, "Учителя", "Заметки об учителях", "teachers"),
             right = ToolSpec(Icons.Rounded.Inventory2, "Архив", "Сохранённые срезы", "archive"),
             navigate = navigate,
         )

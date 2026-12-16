@@ -4,8 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -34,7 +32,6 @@ import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -60,9 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,12 +71,9 @@ import ru.csho.diary.ui.theme.pill
 import ru.csho.diary.ui.weightedAverageOf
 import java.io.File
 
-private const val APP_LINK = "https://chso.kirillnk.cc.cd"
-
 /**
  * Табель успеваемости: картинка в стиле приложения со всеми оценками,
- * средним баллом по предметам и по четвертям. Ниже — реклама приложения
- * с QR-кодом на chso.kirillnk.cc.cd.
+ * средним баллом по предметам и по четвертям.
  */
 @Composable
 fun ReportCardScreen(
@@ -118,7 +108,7 @@ fun ReportCardScreen(
         Spacer(Modifier.height(Spacing.m))
 
         // Именно этот блок превращается в PNG: всё, что внутри, попадает
-        // в картинку, включая рекламу с QR-кодом.
+        // в картинку.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -264,7 +254,7 @@ private fun ReportCard(
                     color = scheme.onBackground,
                 )
                 Text(
-                    "Дневник ЦШО",
+                    "Орбита • электронный дневник",
                     style = MaterialTheme.typography.labelSmall,
                     color = scheme.onSurfaceVariant,
                 )
@@ -422,65 +412,6 @@ private fun ReportCard(
                 }
             }
         }
-
-        Spacer(Modifier.height(Spacing.m))
-        PromoBlock()
-    }
-}
-
-/** Реклама приложения: значок, надпись, QR-код и ссылка. */
-@Composable
-private fun PromoBlock() {
-    val scheme = MaterialTheme.colorScheme
-    val qr = remember { qrCode(APP_LINK) }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(scheme.primaryContainer)
-            .padding(Spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Image(
-                painter = painterResource(R.drawable.ic_app_logo),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "ЦШО",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = scheme.onPrimaryContainer,
-            )
-            Text(
-                "Скачать приложение",
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onPrimaryContainer,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                "chso.kirillnk.cc.cd",
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onPrimaryContainer.copy(alpha = 0.8f),
-                maxLines = 1,
-            )
-        }
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = androidx.compose.ui.graphics.Color.White,
-        ) {
-            Image(
-                bitmap = qr,
-                contentDescription = "QR-код на $APP_LINK",
-                modifier = Modifier
-                    .padding(6.dp)
-                    .size(64.dp),
-            )
-        }
     }
 }
 
@@ -508,25 +439,6 @@ private fun roman(number: Int): String = when (number) {
     else -> number.toString()
 }
 
-/** QR-код ссылки на приложение: чёрные модули на белом фоне. */
-private fun qrCode(text: String, size: Int = 192): androidx.compose.ui.graphics.ImageBitmap {
-    val hints = mapOf(
-        EncodeHintType.MARGIN to 1,
-        EncodeHintType.CHARACTER_SET to "UTF-8",
-    )
-    val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, hints)
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    canvas.drawColor(android.graphics.Color.WHITE)
-    val paint = Paint().apply { color = android.graphics.Color.BLACK }
-    for (x in 0 until size) {
-        for (y in 0 until size) {
-            if (matrix[x, y]) canvas.drawRect(x.toFloat(), y.toFloat(), x + 1f, y + 1f, paint)
-        }
-    }
-    return bitmap.asImageBitmap()
-}
-
 /** Сохраняет PNG в «Галерею» (Android 10+) или во внешний каталог приложения. */
 private suspend fun saveReport(context: Context, bitmap: Bitmap): Uri? = withContext(Dispatchers.IO) {
     val name = "tabell-${System.currentTimeMillis()}.png"
@@ -534,7 +446,7 @@ private suspend fun saveReport(context: Context, bitmap: Bitmap): Uri? = withCon
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ЦШО")
+            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Орбита")
         }
         val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
             ?: return@withContext null

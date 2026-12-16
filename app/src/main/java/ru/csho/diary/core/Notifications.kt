@@ -58,9 +58,10 @@ object Notifications {
         bigText: String = text,
         timeoutSec: Int = 0,
         group: String? = null,
+        deepLink: String = "chso://grades",
     ) {
         if (!canPost(context)) return
-        val pending = contentIntent(context, id)
+        val pending = contentIntent(context, id, deepLink)
         val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
@@ -89,17 +90,40 @@ object Notifications {
         val manager = NotificationManagerCompat.from(context)
         val shown = grades.takeLast(8)
         shown.forEach { grade ->
-            val content = buildString {
-                append(grade.subject)
-                append(" — ")
-                append(grade.value)
-                if (grade.comment.isNotBlank()) append(" · ").append(grade.comment)
-                if (grade.date.isNotBlank()) append("\n").append(grade.date)
+            val title: String
+            val shortText: String
+            val content = when {
+                grade.isDeleted -> {
+                    title = "Оценка убрана"
+                    shortText = "${grade.subject}: оценка ${grade.value} была убрана"
+                    buildString {
+                        append(shortText)
+                        if (grade.date.isNotBlank()) append("\n").append(grade.date)
+                    }
+                }
+                grade.previousValue != null -> {
+                    title = "Оценка исправлена"
+                    shortText = "${grade.subject}: оценка исправлена с ${grade.previousValue} на ${grade.value}"
+                    buildString {
+                        append(shortText)
+                        if (grade.date.isNotBlank()) append("\n").append(grade.date)
+                    }
+                }
+                else -> {
+                    title = "Новая оценка: ${grade.value}"
+                    shortText = "${grade.subject} · ${grade.date}"
+                    buildString {
+                        append(grade.subject)
+                        append(" — ")
+                        append(grade.value)
+                        if (grade.date.isNotBlank()) append("\n").append(grade.date)
+                    }
+                }
             }
             val builder = NotificationCompat.Builder(context, AppConfig.NOTIFICATION_CHANNEL_GRADES_V2)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("Новая оценка: ${grade.value}")
-                .setContentText("${grade.subject} · ${grade.date}")
+                .setContentTitle(title)
+                .setContentText(shortText)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(content))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(false)
@@ -112,8 +136,12 @@ object Notifications {
         }
         // Сводка группы: в свёрнутом виде показывает «N новых оценок», сами
         // отметки остаются отдельными строками и не затираются.
-        val summaryText = shown.takeLast(3).joinToString(" · ") {
-            "${it.subject}: ${it.value}"
+        val summaryText = shown.takeLast(3).joinToString(" · ") { grade ->
+            when {
+                grade.isDeleted -> "${grade.subject}: ${grade.value} убрана"
+                grade.previousValue != null -> "${grade.subject}: ${grade.previousValue} → ${grade.value}"
+                else -> "${grade.subject}: ${grade.value}"
+            }
         }
         val summary = NotificationCompat.Builder(context, AppConfig.NOTIFICATION_CHANNEL_GRADES_V2)
             .setSmallIcon(R.drawable.ic_notification)
@@ -164,6 +192,19 @@ object Notifications {
         notify(context, AppConfig.NOTIFICATION_CHANNEL_REMINDERS, 2000 + id, title, text, text)
     }
 
+    /** Итоги четверти: один раз за период, ссылка ведёт на экран «Итоги и табель». */
+    fun quarterResults(context: Context, info: ru.csho.diary.domain.QuarterResultsInfo) {
+        notify(
+            context,
+            AppConfig.NOTIFICATION_CHANNEL_REMINDERS,
+            1004,
+            info.title,
+            info.text,
+            info.text,
+            deepLink = info.url,
+        )
+    }
+
     /** Есть ли разрешение на уведомления (Android 13+). */
     fun canPost(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
@@ -173,9 +214,10 @@ object Notifications {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun contentIntent(context: Context, id: Int): PendingIntent {
+    private fun contentIntent(context: Context, id: Int, deepLink: String = "chso://grades"): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            data = android.net.Uri.parse(deepLink)
         }
         return PendingIntent.getActivity(
             context,

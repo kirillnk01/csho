@@ -8,3 +8,5 @@ captures/
 .externalNativeBuild/
 .cxx/
 decompiled_source/
+keystore.properties
+keystore/

@@ -163,7 +163,12 @@ class NotesRepository(
 
     suspend fun clearAccountData() {
         val account = auth.currentBlocking() ?: return
-        val guid = account.guid
+        clearAccountData(account.guid)
+    }
+
+    /** Полная очистка локальных данных конкретного профиля (не только кэша). */
+    suspend fun clearAccountData(guid: String) {
+        if (guid.isBlank()) return
         db.lessonDao().deleteAccount(guid)
         db.gradeDao().deleteAccount(guid)
         db.subjectDao().deleteAccount(guid)
@@ -173,6 +178,10 @@ class NotesRepository(
         db.gradeHistoryDao().deleteAccount(guid)
         db.bellDao().deleteAccount(guid)
         db.syncMetaDao().deleteAccount(guid)
+        db.noteDao().deleteAccount(guid)
+        db.teacherNoteDao().deleteAccount(guid)
+        db.subjectConfigDao().deleteAccount(guid)
+        db.archiveDao().deleteAccount(guid)
     }
 
     suspend fun counts(): Map<String, Int> {

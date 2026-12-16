@@ -266,19 +266,16 @@ fun AppCard(
     val base = modifier
         .clip(shape)
         .background(container)
-        .pressScale(interaction, pressedScale = 0.97f, disabled = onClick == null && onLongClick == null)
     val clickable = when {
-        onClick != null && onLongClick != null -> base.combinedClickable(
-            interactionSource = interaction,
-            indication = null,
-            onClick = onClick,
-            onLongClick = onLongClick,
-        )
-        onClick != null -> base.clickable(
-            interactionSource = interaction,
-            indication = null,
-            onClick = onClick,
-        )
+        onClick != null && onLongClick != null -> base
+            .pressScale(interaction, pressedScale = 0.96f)
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+        onClick != null -> base.bounceClick(onClick = onClick)
         else -> base
     }
     Column(
@@ -351,6 +348,8 @@ fun GradePill(
      * обновления данных).
      */
     stateKey: Any? = null,
+    strikethrough: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     // Оценки — фиксированные яркие плашки с тёмной цифрой. Цвета не берутся
@@ -381,10 +380,24 @@ fun GradePill(
     )
     // Форма из «Оформления»: печенька (по умолчанию), круг или квадрат.
     val shape = ru.csho.diary.ui.theme.LocalGradeShape.current
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(
+            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+            indication = null,
+            onClick = {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                onClick()
+            },
+        )
+    } else {
+        Modifier
+    }
 
     Box(
         modifier = modifier
             .size(size)
+            .then(clickModifier)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -415,6 +428,11 @@ fun GradePill(
                     MaterialTheme.typography.titleLarge
                 },
                 fontWeight = FontWeight.Bold,
+                textDecoration = if (strikethrough) {
+                    androidx.compose.ui.text.style.TextDecoration.LineThrough
+                } else {
+                    null
+                },
             )
         }
         if (isNew) {
@@ -763,7 +781,7 @@ fun PillButton(
             .heightIn(min = 44.dp)
             .clip(shape)
             .background(container.copy(alpha = if (enabled) 1f else 0.45f))
-            .clickable(enabled = enabled, onClick = onClick)
+            .bounceClick(enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

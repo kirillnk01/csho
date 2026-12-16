@@ -624,6 +624,9 @@ class GradesViewModel(private val graph: AppGraph) : ViewModel() {
         // `filterGradesByPeriod` (Kotlin + DateTools). Здесь повторной
         // фильтрации нет — только пользовательские фильтры ниже.
         val inPeriod = grades
+        // Удалённые учителем оценки не участвуют в средних и счётчиках,
+        // но видны во вкладке «Новые» с бейджем «Убрана».
+        val periodActiveGrades = inPeriod.filterNot { it.isDeleted }
         // Никакого отката на «весь год»: выбранная четверть показывает
         // ровно свои оценки, а пустые предметы честно получают «—».
         val effectivePeriod = selectedPeriod
@@ -759,12 +762,16 @@ class GradesViewModel(private val graph: AppGraph) : ViewModel() {
             val nameKey = normalizeSubjectName(nameByGuid[grade.subjectGuid] ?: grade.subject)
             nameKey in hiddenNames
         }
+        val visibleActiveGrades = visiblePeriodGrades.filterNot { it.isDeleted }
+        val activeByName = visibleActiveGrades.groupBy { grade ->
+            normalizeSubjectName(nameByGuid[grade.subjectGuid] ?: grade.subject)
+        }
 
         val filtered = when (filterValue) {
             1 -> visiblePeriodGrades.filter { it.isNew }
-            2 -> visiblePeriodGrades.filter { it.isBad }
-            3 -> visiblePeriodGrades.filter { it.isGood }
-            else -> visiblePeriodGrades
+            2 -> visibleActiveGrades.filter { it.isBad }
+            3 -> visibleActiveGrades.filter { it.isGood }
+            else -> visibleActiveGrades
         }
 
         // Итоговые оценки берём только для выбранного периода. Для вкладки
@@ -836,11 +843,15 @@ class GradesViewModel(private val graph: AppGraph) : ViewModel() {
                 "Карточка/отладка",
                 "Предмет ${subject.name}, оценки в карточке: ${list.map { it.value }}",
             )
-            val subjectAverage = weightedAverageOf(list)
+            // Средний по предмету — строго за выбранный период, независимо
+            // от пользовательского фильтра («Новые», «Проблемные» и т.д.).
+            val subjectAverage = ru.csho.diary.domain.GradeCalculator.average(
+                activeByName[nameKey].orEmpty(),
+            )
             SubjectSummary(
-                subject = subject,
+                subject = subject.copy(average = subjectAverage),
                 grades = list,
-                average = (subjectAverage * 100).toInt() / 100.0,
+                average = subjectAverage,
                 periodMark = mark,
             )
         }.sortedWith(compareBy { it.subject.name.lowercase() })
@@ -864,31 +875,25 @@ class GradesViewModel(private val graph: AppGraph) : ViewModel() {
         // значит по пути всё ещё есть фильтрация.
         logUiGrades(grades, gradesByName, summaries)
 
-        // Средний балл — строго по тем оценкам, что сейчас видны на экране
-        // (с учётом активного фильтра), а не по всему кэшу и не по API.
-        val average = weightedAverageOf(filtered)
-        val predicted = when {
-            average >= 4.5 -> 5
-            average >= 3.5 -> 4
-            average >= 2.5 -> 3
-            average > 0 -> 2
-            else -> 0
-        }
+        // Средний балл и счётчики — по всем оценкам выбранного периода,
+        // тем же GradeCalculator, что на главной и в чипах периодов.
+        val average = ru.csho.diary.domain.GradeCalculator.average(periodActiveGrades)
+        val predicted = ru.csho.diary.domain.GradeCalculator.predicted(average)
         GradesUiState(
             all = allGrades,
-            periodGrades = filtered,
+            periodGrades = periodActiveGrades,
             filtered = filtered,
             summaries = summaries,
             subjects = catalogSubjects.sortedByDescending { it.average },
             periods = periods,
             groups = periods.periodGroups(),
             totals = totals,
-            average = (average * 100).toInt() / 100.0,
+            average = average,
             predicted = predicted,
-            fives = filtered.count { it.value == 5 },
-            fours = filtered.count { it.value == 4 },
-            threes = filtered.count { it.value == 3 },
-            twos = filtered.count { it.value <= 2 },
+            fives = periodActiveGrades.count { it.value == 5 },
+            fours = periodActiveGrades.count { it.value == 4 },
+            threes = periodActiveGrades.count { it.value == 3 },
+            twos = periodActiveGrades.count { it.value <= 2 },
             filter = filterValue,
             periodIndex = if (effectivePeriod == null) -1 else resolvedIndex,
             activeKind = effectivePeriod?.kind() ?: PeriodKind.YEAR,
@@ -1016,9 +1021,11 @@ class GradesViewModel(private val graph: AppGraph) : ViewModel() {
                 }
             }
             scoped.filter { grade ->
-                grade.subjectGuid in relatedGuids ||
-                    (nameKey.isNotBlank() &&
-                        normalizeSubjectName(grade.subject) == nameKey)
+                !grade.isDeleted && (
+                    grade.subjectGuid in relatedGuids ||
+                        (nameKey.isNotBlank() &&
+                            normalizeSubjectName(grade.subject) == nameKey)
+                    )
             }
                 .sortedBy { DateTools.parseDate(it.date) ?: LocalDate.MIN }
         }
@@ -1026,6 +1033,33 @@ class GradesViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun subjectTotals(subjectGuid: String): Flow<List<PeriodTotal>> =
         graph.diary.periodTotals().map { list -> list.filter { it.subjectGuid == subjectGuid } }
+
+    /** Итоги года: один раз догружаем оценки по всем периодам учебного года. */
+    private var yearLoadStarted = false
+
+    fun ensureYearLoaded() {
+        if (yearLoadStarted) return
+        yearLoadStarted = true
+        viewModelScope.launch { graph.diary.refreshAllMarks() }
+    }
+
+    /** Тема урока, к которому относится оценка (для шторки деталей оценки). */
+    suspend fun lessonTopicFor(grade: Grade): String? =
+        graph.diary.lessonTopicForGrade(grade)
+
+    /** Уроки за диапазон дат — для посещаемости на экране итогов. */
+    fun lessonsRange(from: String, to: String): Flow<List<Lesson>> {
+        val start = DateTools.parseDate(from)
+        val end = DateTools.parseDate(to)
+        if (start == null || end == null || end.isBefore(start)) {
+            return kotlinx.coroutines.flow.flowOf(emptyList())
+        }
+        val dates = generateSequence(start) { it.plusDays(1) }
+            .takeWhile { !it.isAfter(end) }
+            .map { DateTools.format(it) }
+            .toList()
+        return graph.diary.lessons(dates)
+    }
 }
 
 class NotesViewModel(private val graph: AppGraph) : ViewModel() {
@@ -1109,9 +1143,9 @@ class ToolsViewModel(private val graph: AppGraph) : ViewModel() {
                         SearchHit(it.title, it.body.take(80), "Заметка", "note/${it.id}")
                     }
                     val fromGrades = grades.filter {
-                        it.subject.lowercase().contains(q) || it.comment.lowercase().contains(q)
+                        it.subject.lowercase().contains(q) || it.typeName.lowercase().contains(q)
                     }.take(20).map {
-                        SearchHit("${it.subject}: ${it.value}", it.comment.ifBlank { it.date }, "Оценка", "grades")
+                        SearchHit("${it.subject}: ${it.value}", it.typeName.ifBlank { it.date }, "Оценка", "grades")
                     }
                     (fromSubjects + fromNotes + fromGrades).take(40)
                 }
@@ -1272,7 +1306,7 @@ class MoreViewModel(private val graph: AppGraph) : ViewModel() {
                 appendLine()
                 appendLine("Все оценки:")
                 grades.sortedByDescending { it.date }.forEach {
-                    appendLine("${it.date} • ${it.subject} • ${it.value} • ${it.comment}")
+                    appendLine("${it.date} • ${it.subject} • ${it.value} • ${it.typeName}")
                 }
             }
             graph.notes.archive("Срез оценок ${ru.csho.diary.core.DateTools.todayString()}", payload)

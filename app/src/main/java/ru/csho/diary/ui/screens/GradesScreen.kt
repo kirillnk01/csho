@@ -51,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,6 +68,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.csho.diary.core.DateTools
 import ru.csho.diary.core.FormatTools
 import ru.csho.diary.data.remote.DebugLogManager
+import ru.csho.diary.domain.GradeCalculator
+import ru.csho.diary.domain.model.Grade
 import ru.csho.diary.domain.model.PeriodKind
 import ru.csho.diary.domain.model.shortTitle
 import ru.csho.diary.ui.GradesUiState
@@ -75,8 +78,11 @@ import ru.csho.diary.ui.SubjectSummary
 import ru.csho.diary.ui.theme.GradeShapeMorph
 import ru.csho.diary.ui.theme.MorphPolygonShape
 import ru.csho.diary.ui.weightedAverageOf
+import ru.csho.diary.ui.components.AnimatedNumber
 import ru.csho.diary.ui.components.BarChart
 import ru.csho.diary.ui.components.AppCard
+import ru.csho.diary.ui.components.BouncyFilterChip
+import ru.csho.diary.ui.components.GradeDetailSheet
 import ru.csho.diary.ui.components.EmptyState
 import ru.csho.diary.ui.components.ErrorState
 import ru.csho.diary.ui.components.LoadingBlock
@@ -99,6 +105,7 @@ fun GradesScreen(
     val online by vm.online.collectAsStateWithLifecycle()
     val periodLoading by vm.periodLoading.collectAsStateWithLifecycle()
     val pinnedCsv by vm.pinned.collectAsStateWithLifecycle()
+    var detailGrade by remember { mutableStateOf<Grade?>(null) }
 
     DisposableEffect(Unit) {
         onDispose { vm.markSeen() }
@@ -208,7 +215,7 @@ fun GradesScreen(
                 )
 
                 else -> AnimatedContent(
-                    targetState = state.periodIndex,
+                    targetState = state.periodIndex to state.filter,
                     transitionSpec = {
                         (
                             fadeIn(tween(220)) + scaleIn(
@@ -250,7 +257,7 @@ fun GradesScreen(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                         ) {
                             items(filterOptions, key = { it.first }) { option ->
-                                FilterChip(
+                                BouncyFilterChip(
                                     selected = state.filter == option.first,
                                     border = null,
                                     onClick = { vm.setFilter(option.first) },
@@ -316,6 +323,7 @@ fun GradesScreen(
                                 onTogglePin = {
                                     vm.togglePinnedKey("g:" + summary.subject.subjectGuid)
                                 },
+                                onGradeClick = { grade -> detailGrade = grade },
                                 modifier = Modifier
                                     .padding(horizontal = Spacing.screen)
                                     .animateItem(),
@@ -368,6 +376,14 @@ fun GradesScreen(
             }
             }
         }
+    }
+
+    detailGrade?.let { grade ->
+        GradeDetailSheet(
+            grade = grade,
+            onDismiss = { detailGrade = null },
+            loadTopic = { vm.lessonTopicFor(grade) },
+        )
     }
 }
 }
@@ -457,7 +473,7 @@ fun PeriodSwitcher(
             ) {
                 if (state.activeKind == PeriodKind.YEAR) {
                     item(key = "all_year") {
-                        FilterChip(
+                        BouncyFilterChip(
                             selected = state.periodIndex == -1,
                             border = null,
                             onClick = { onPeriod(-1) },
@@ -469,7 +485,7 @@ fun PeriodSwitcher(
                 }
                 itemsIndexed(group?.periods.orEmpty()) { _, period ->
                     val index = state.periods.indexOf(period)
-                    FilterChip(
+                    BouncyFilterChip(
                         selected = state.periodIndex == index,
                         border = null,
                         onClick = { onPeriod(index) },
@@ -521,12 +537,10 @@ private fun GradesHero(state: GradesUiState, showPeriodAverages: Boolean) {
                         style = MaterialTheme.typography.labelLarge,
                         color = muted,
                     )
-                    Text(
-                        if (state.average > 0) FormatTools.number(state.average, 2) else "—",
+                    AnimatedNumber(
+                        value = GradeCalculator.format(state.average),
                         style = MaterialTheme.typography.displayLarge,
-                        fontWeight = FontWeight.Black,
                         color = content,
-                        maxLines = 1,
                     )
                     Text(
                         buildString {
@@ -551,11 +565,11 @@ private fun GradesHero(state: GradesUiState, showPeriodAverages: Boolean) {
                             .background(scheme.primaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            if (state.predicted > 0) state.predicted.toString() else "—",
+                        AnimatedNumber(
+                            value = if (state.predicted > 0) state.predicted.toString() else "—",
                             style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
                             color = scheme.onPrimaryContainer,
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                     Spacer(Modifier.height(Spacing.s))
@@ -634,15 +648,13 @@ private fun PeriodChip(label: String, value: Double, contentColor: Color) {
  * было видно сразу, а не только на экране предмета.
  */
 private fun periodAveragesOf(state: GradesUiState): List<Pair<String, Double>> {
-    val ordered = state.groups.flatMap { it.periods }
+    val ordered = state.groups
+        .filter { it.kind != PeriodKind.YEAR }
+        .flatMap { it.periods }
     return ordered.mapNotNull { period ->
-        val from = DateTools.parseDate(period.dateBegin) ?: return@mapNotNull null
-        val to = DateTools.parseDate(period.dateEnd) ?: return@mapNotNull null
-        val grades = state.all.filter { grade ->
-            DateTools.parseDate(grade.date)?.let { it >= from && it <= to } == true
-        }
+        val grades = GradeCalculator.inPeriod(state.all, period)
         if (grades.isEmpty()) return@mapNotNull null
-        period.shortTitle() to weightedAverageOf(grades)
+        period.shortTitle() to GradeCalculator.average(grades)
     }
 }
 
@@ -667,10 +679,11 @@ private fun CountChip(
                 color = scheme.onSurface,
             )
             Spacer(Modifier.width(Spacing.xs))
-            Text(
-                count.toString(),
+            AnimatedNumber(
+                value = count.toString(),
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurfaceVariant,
+                fontWeight = FontWeight.Medium,
             )
         }
     }

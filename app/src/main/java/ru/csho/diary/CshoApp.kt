@@ -9,8 +9,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ru.csho.diary.core.Notifications
 import ru.csho.diary.data.demo.DemoManager
+import ru.csho.diary.data.local.AccountStore
 import ru.csho.diary.data.local.CshoDatabase
 import ru.csho.diary.data.remote.NetworkFactory
+import ru.csho.diary.data.repo.AnnouncementsRepository
 import ru.csho.diary.data.repo.AuthRepository
 import ru.csho.diary.data.repo.BackupRepository
 import ru.csho.diary.data.repo.DiaryRepository
@@ -30,6 +32,8 @@ object AppGraph {
         private set
     lateinit var db: CshoDatabase
         private set
+    lateinit var accountStore: AccountStore
+        private set
     lateinit var network: NetworkMonitor
         private set
     lateinit var networkFactory: NetworkFactory
@@ -46,6 +50,8 @@ object AppGraph {
         private set
     lateinit var demo: DemoManager
         private set
+    lateinit var announcements: AnnouncementsRepository
+        private set
 
     @Volatile
     private var initialized = false
@@ -55,19 +61,24 @@ object AppGraph {
         initialized = true
         appContext = context.applicationContext
         db = CshoDatabase.build(appContext)
+        accountStore = AccountStore(db)
         network = NetworkMonitor(appContext)
         networkFactory = NetworkFactory()
         settings = SettingsRepository(appContext)
-        auth = AuthRepository(db, networkFactory.api, networkFactory)
+        auth = AuthRepository(accountStore, networkFactory.api, networkFactory)
         diary = DiaryRepository(db, networkFactory.api, auth, network)
         notes = NotesRepository(db, auth)
         backup = BackupRepository(appContext, db, auth, settings)
-        demo = DemoManager(appContext, db, auth, settings)
+        demo = DemoManager(appContext, db, accountStore, auth, settings)
+        announcements = AnnouncementsRepository()
 
         Notifications.createChannels(appContext)
 
         runBlocking(Dispatchers.IO) {
+            // bootstrap() первым чтением запускает прозрачную миграцию
+            // незашифрованных аккаунтов в Android Keystore.
             auth.bootstrap()
+            settings.clearLegacyDemoTokens()
             demo.restoreOnStart()
             diary.loadSyncState()
         }

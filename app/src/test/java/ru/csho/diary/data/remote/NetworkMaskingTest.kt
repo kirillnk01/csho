@@ -15,10 +15,10 @@ class NetworkMaskingTest {
 
         val masked = maskSensitiveData(raw)
 
-        assertTrue(masked.contains("\"apikey\": \"f1xp***\""))
-        assertTrue(masked.contains("\"guid\": \"1234***\""))
-        assertTrue(masked.contains("\"sid\": \"sid-***\""))
-        assertTrue(masked.contains("\"password\": \"qwer***\""))
+        assertTrue(masked.contains("\"apikey\": \"***\""))
+        assertTrue(masked.contains("\"guid\": \"***\""))
+        assertTrue(masked.contains("\"sid\": \"***\""))
+        assertTrue(masked.contains("\"password\": \"***\""))
         assertFalse(masked.contains("f1xp-secret"))
         assertFalse(masked.contains("1234-abcd"))
         assertFalse(masked.contains("sid-value"))
@@ -45,7 +45,7 @@ class NetworkMaskingTest {
 
         assertFalse(masked.contains("f1xp-secret"))
         assertFalse(masked.contains("abc"))
-        assertTrue(masked.contains("apikey=f1xp***"))
+        assertTrue(masked.contains("apikey=***"))
         assertTrue(masked.contains("sid=***"))
     }
 
@@ -55,7 +55,7 @@ class NetworkMaskingTest {
 
         val masked = maskSensitiveData(header)
 
-        assertEquals("Authorization: Bearer abcd***", masked)
+        assertEquals("Authorization: Bearer ***", masked)
     }
 
     @Test

@@ -18,11 +18,11 @@ interface AccountDao {
     @Query("SELECT * FROM accounts WHERE active = 1 LIMIT 1")
     suspend fun active(): AccountEntity?
 
-    @Query("SELECT * FROM accounts WHERE guid = :guid")
-    suspend fun byGuid(guid: String): AccountEntity?
+    @Query("SELECT * FROM accounts WHERE guidHash = :guidHash LIMIT 1")
+    suspend fun byGuidHash(guidHash: String): AccountEntity?
 
-    @Query("SELECT * FROM accounts WHERE guid = :guid")
-    fun observeByGuid(guid: String): Flow<AccountEntity?>
+    @Query("SELECT * FROM accounts WHERE guidHash = :guidHash LIMIT 1")
+    fun observeByGuidHash(guidHash: String): Flow<AccountEntity?>
 
     @Query("SELECT * FROM accounts ORDER BY addedAt")
     suspend fun all(): List<AccountEntity>
@@ -30,20 +30,24 @@ interface AccountDao {
     @Upsert
     suspend fun upsert(account: AccountEntity)
 
-    @Query("UPDATE accounts SET active = (guid = :guid)")
-    suspend fun makeActive(guid: String)
+    @Query("UPDATE accounts SET active = (guidHash = :guidHash)")
+    suspend fun makeActiveByHash(guidHash: String)
 
     @Query("UPDATE accounts SET active = 0")
     suspend fun clearActive()
 
-    @Query("DELETE FROM accounts WHERE guid = :guid")
-    suspend fun delete(guid: String)
+    @Query("DELETE FROM accounts WHERE guidHash = :guidHash")
+    suspend fun deleteByHash(guidHash: String)
 
-    @Query("UPDATE accounts SET sid = :sid, sessionId = :sessionId WHERE guid = :guid")
-    suspend fun updateSession(guid: String, sid: String, sessionId: String)
+    /** Удаление по физическому значению первичного ключа — нужно только миграции. */
+    @Query("DELETE FROM accounts WHERE guid = :storedGuid")
+    suspend fun deleteRaw(storedGuid: String)
 
-    @Query("UPDATE accounts SET name = :name, grade = :grade, school = :school WHERE guid = :guid")
-    suspend fun updateProfile(guid: String, name: String, grade: String, school: String)
+    @Query("UPDATE accounts SET sid = :sid, sessionId = :sessionId WHERE guidHash = :guidHash")
+    suspend fun updateSessionByHash(guidHash: String, sid: String, sessionId: String)
+
+    @Query("UPDATE accounts SET name = :name, grade = :grade, school = :school WHERE guidHash = :guidHash")
+    suspend fun updateProfileByHash(guidHash: String, name: String, grade: String, school: String)
 }
 
 @Dao

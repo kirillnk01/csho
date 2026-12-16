@@ -76,7 +76,10 @@ import ru.csho.diary.ui.theme.GradeShapeMorph
 import ru.csho.diary.ui.components.EmptyState
 import ru.csho.diary.ui.components.ErrorState
 import ru.csho.diary.ui.components.GradeBadge
+import ru.csho.diary.ui.components.GradeChangeBadge
+import ru.csho.diary.ui.components.GradeDetailSheet
 import ru.csho.diary.ui.components.GradePill
+import ru.csho.diary.ui.components.bounceClick
 import ru.csho.diary.ui.components.SectionHeader
 import ru.csho.diary.ui.components.SkeletonList
 import ru.csho.diary.ui.components.StatTile
@@ -117,6 +120,7 @@ fun SubjectDetailScreen(
         .collectAsStateWithLifecycle(emptyList())
     val sync by vm.sync.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
+    var detailGrade by remember { mutableStateOf<Grade?>(null) }
     val subject = state.subjects.firstOrNull { it.subjectGuid == guid }
         ?: state.all.firstOrNull { it.subjectGuid == guid }?.let { grade ->
             // Страховка: предмет есть в оценках, но не попал в каталог
@@ -386,8 +390,9 @@ fun SubjectDetailScreen(
                             // должны схлопывать оценки в Compose.
                             itemsIndexed(grades) { _, grade ->
                                 GradeDetailRow(
-                                    grade,
-                                    Modifier.padding(horizontal = Spacing.screen),
+                                    grade = grade,
+                                    modifier = Modifier.padding(horizontal = Spacing.screen),
+                                    onClick = { detailGrade = grade },
                                 )
                             }
                         }
@@ -395,6 +400,14 @@ fun SubjectDetailScreen(
                 }
             }
         }
+    }
+
+    detailGrade?.let { grade ->
+        GradeDetailSheet(
+            grade = grade,
+            onDismiss = { detailGrade = null },
+            loadTopic = { vm.lessonTopicFor(grade) },
+        )
     }
 
     if (edit && subject != null) {
@@ -410,20 +423,25 @@ fun SubjectDetailScreen(
 }
 
 @Composable
-private fun GradeDetailRow(grade: Grade, modifier: Modifier = Modifier) {
+private fun GradeDetailRow(
+    grade: Grade,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer)
+            .bounceClick(onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GradeBadge(grade.value, compact = false, isNew = grade.isNew)
+        GradeChangeBadge(grade = grade, compact = false)
         Spacer(Modifier.width(Spacing.m))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                grade.comment.ifBlank { grade.typeName }.ifBlank { "Оценка" },
+                grade.typeName.ifBlank { "Оценка" },
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

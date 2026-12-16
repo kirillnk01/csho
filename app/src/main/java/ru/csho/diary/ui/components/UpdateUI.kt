@@ -1,6 +1,5 @@
 package ru.csho.diary.ui.components
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -30,137 +29,20 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import ru.csho.diary.data.repo.UpdateInfo
-import ru.csho.diary.data.repo.UpdateRepository
-import java.io.File
-
-/** Состояние проверки обновлений — только UI-слой. */
-sealed interface UpdateState {
-    data object Idle : UpdateState
-    data object Checking : UpdateState
-    data object UpToDate : UpdateState
-    data class Available(val info: UpdateInfo) : UpdateState
-    data class Downloading(val info: UpdateInfo, val progress: Float) : UpdateState
-    data class Ready(val info: UpdateInfo, val file: File) : UpdateState
-    data class Failed(val message: String) : UpdateState
-}
-
-/**
- * Держатель состояния обновления. Живёт в композиции (remember), поэтому
- * не требует изменений в навигации и ViewModel-слое приложения.
- */
-class UpdateController(
-    context: android.content.Context,
-    private val scope: CoroutineScope,
-) {
-    private val repository = UpdateRepository(context)
-    private val appContext = context.applicationContext
-
-    var state by mutableStateOf<UpdateState>(UpdateState.Idle)
-        private set
-
-    /** Доступное обновление, о котором нужно сообщить сразу после запуска. */
-    var prompt by mutableStateOf<UpdateInfo?>(null)
-        private set
-
-    var autoCheck by mutableStateOf(true)
-
-    val currentVersion: String get() = repository.currentVersion()
-
-    private var autoChecked = false
-
-    fun check(auto: Boolean = false) {
-        if (state is UpdateState.Checking || state is UpdateState.Downloading) return
-        state = UpdateState.Checking
-        scope.launch {
-            val result = repository.latestRelease()
-            val info = result.getOrNull()
-            state = when {
-                result.isFailure -> UpdateState.Failed(
-                    result.exceptionOrNull()?.message ?: "Не удалось проверить обновления",
-                )
-                info == null -> UpdateState.UpToDate
-                else -> {
-                    if (auto) prompt = info
-                    UpdateState.Available(info)
-                }
-            }
-        }
-    }
-
-    /** Однократная автопроверка при запуске приложения. */
-    fun autoCheckOnce(enabled: Boolean) {
-        if (!enabled || autoChecked) return
-        autoChecked = true
-        check(auto = true)
-    }
-
-    fun dismissPrompt() {
-        prompt = null
-    }
-
-    fun download(info: UpdateInfo? = null) {
-        val target = info ?: (state as? UpdateState.Available)?.info ?: return
-        state = UpdateState.Downloading(target, 0f)
-        scope.launch {
-            val result = repository.download(target) { progress ->
-                state = UpdateState.Downloading(target, progress)
-            }
-            state = result.fold(
-                onSuccess = { file -> UpdateState.Ready(target, file) },
-                onFailure = {
-                    UpdateState.Failed(it.message ?: "Ошибка скачивания")
-                },
-            )
-        }
-    }
-
-    fun install(file: File?) {
-        val apk = file ?: (state as? UpdateState.Ready)?.file ?: return
-        val started = repository.install(apk)
-        if (!started) {
-            Toast.makeText(
-                appContext,
-                "Разрешите установку из этого источника в настройках Android",
-                Toast.LENGTH_LONG,
-            ).show()
-        }
-    }
-
-    fun openReleasePage() {
-        repository.openReleasesPage()
-    }
-
-    fun reset() {
-        state = UpdateState.Idle
-    }
-}
-
-@Composable
-fun rememberUpdateController(): UpdateController {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    return remember(context) { UpdateController(context, scope) }
-}
+import ru.csho.diary.data.repo.AppUpdater
+import ru.csho.diary.data.repo.UpdateState
 
 /** Карточка «Обновления» для экрана настроек. */
 @Composable
 fun UpdateCard(
-    controller: UpdateController,
+    controller: AppUpdater,
     modifier: Modifier = Modifier,
     autoCheck: Boolean,
     onAutoCheckChange: (Boolean) -> Unit,
@@ -326,7 +208,7 @@ fun UpdateCard(
 
 /** Диалог авто-проверки после запуска: предлагает скачать и показывает прогресс. */
 @Composable
-fun UpdatePromptDialog(controller: UpdateController) {
+fun UpdatePromptDialog(controller: AppUpdater) {
     val state = controller.state
     val info = when (state) {
         is UpdateState.Downloading -> state.info

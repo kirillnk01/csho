@@ -71,10 +71,7 @@ class ScheduleWidget : GlanceAppWidget() {
             Triple(
                 lesson.timeBegin.ifBlank { "${lesson.number}." },
                 lesson.subject,
-                listOfNotNull(
-                    lesson.cabinet.takeIf { it.isNotBlank() },
-                    lesson.homework.takeIf { it.isNotBlank() }?.let { "ДЗ: ${it.take(32)}" },
-                ).joinToString(" • "),
+                lesson.homework.takeIf { it.isNotBlank() }?.let { "ДЗ: ${it.take(32)}" }.orEmpty(),
             )
         }
     }
@@ -156,8 +153,7 @@ class UpcomingWidget : GlanceAppWidget() {
         }.getOrDefault(emptyMap())
         val control = all.firstOrNull { it.controlWork }
         if (control != null) {
-            return "Контрольная: ${control.subject}" to
-                "${control.date} • ${control.cabinet.ifBlank { "кабинет не указан" }}"
+            return "Контрольная: ${control.subject}" to control.date
         }
         val pending = all.firstOrNull { lesson ->
             lesson.homework.isNotBlank() &&

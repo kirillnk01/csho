@@ -10,20 +10,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.PushPin
@@ -80,6 +84,7 @@ fun NotesScreen(
     val notes by vm.notes.collectAsStateWithLifecycle()
     val allNotes by vm.allNotes.collectAsStateWithLifecycle()
     val kind by vm.currentKind.collectAsStateWithLifecycle()
+    var viewer by remember { mutableStateOf<NoteItem?>(null) }
     var editor by remember { mutableStateOf<NoteItem?>(null) }
     var create by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<NoteItem?>(null) }
@@ -94,7 +99,7 @@ fun NotesScreen(
     androidx.compose.runtime.LaunchedEffect(initialNoteId, allNotes) {
         val id = initialNoteId ?: return@LaunchedEffect
         val target = allNotes.firstOrNull { it.id == id } ?: return@LaunchedEffect
-        editor = target
+        viewer = target
     }
 
     if (decoy) {
@@ -114,6 +119,44 @@ fun NotesScreen(
                 message = "В безопасном режиме личные записи недоступны.",
             )
         }
+        return
+    }
+
+    // Заметка открывается на весь экран: чтение, затем редактор по карандашу.
+    // Список в этих состояниях не рисуем, иначе экраны накладываются друг на друга.
+    val editing = editor
+    if (create) {
+        NoteEditorScreen(
+            note = null,
+            kind = kind,
+            onBack = { create = false },
+            onSave = { title, body ->
+                vm.save(null, title, body, kind)
+                create = false
+            },
+        )
+        return
+    }
+    if (editing != null) {
+        NoteEditorScreen(
+            note = editing,
+            kind = editing.kind,
+            onBack = { editor = null },
+            onSave = { title, body ->
+                vm.save(editing.id, title, body, editing.kind, editing.subjectGuid, editing.subjectName)
+                editor = null
+                viewer = null
+            },
+        )
+        return
+    }
+    val opened = viewer
+    if (opened != null) {
+        NoteViewerScreen(
+            note = opened,
+            onBack = { viewer = null },
+            onEdit = { editor = opened },
+        )
         return
     }
 
@@ -148,7 +191,7 @@ fun NotesScreen(
                         letterSpacing = (-1).sp,
                     )
                     Text(
-                        "${visible.size} ${if (kind == 1) "задач" else "записей"}",
+                        "${visible.size} ${if (kind == 1) pluralRu(visible.size, "задача", "задачи", "задач") else pluralRu(visible.size, "запись", "записи", "записей")}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -220,7 +263,7 @@ fun NotesScreen(
                     items(visible, key = { it.id }) { note ->
                         NoteCard(
                             note = note,
-                            onClick = { editor = note },
+                            onClick = { viewer = note },
                             onPin = { vm.togglePin(note) },
                             onDelete = { deleteTarget = note },
                         )
@@ -253,28 +296,6 @@ fun NotesScreen(
         )
     }
 
-    if (create) {
-        NoteEditorDialog(
-            note = null,
-            kind = kind,
-            onDismiss = { create = false },
-            onSave = { title, body ->
-                vm.save(null, title, body, kind)
-                create = false
-            },
-        )
-    }
-    editor?.let { note ->
-        NoteEditorDialog(
-            note = note,
-            kind = note.kind,
-            onDismiss = { editor = null },
-            onSave = { title, body ->
-                vm.save(note.id, title, body, note.kind, note.subjectGuid, note.subjectName)
-                editor = null
-            },
-        )
-    }
     deleteTarget?.let { note ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
@@ -323,25 +344,14 @@ private fun NoteCard(note: NoteItem, onClick: () -> Unit, onPin: () -> Unit, onD
             }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        note.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (note.pinned) {
-                        Spacer(Modifier.width(6.dp))
-                        Icon(
-                            Icons.Rounded.PushPin,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
+                Text(
+                    note.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (note.body.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -384,6 +394,17 @@ private fun NoteCard(note: NoteItem, onClick: () -> Unit, onPin: () -> Unit, onD
     }
 }
 
+private fun pluralRu(n: Int, one: String, few: String, many: String): String {
+    val mod100 = n % 100
+    val mod10 = n % 10
+    return when {
+        mod100 in 11..14 -> many
+        mod10 == 1 -> one
+        mod10 in 2..4 -> few
+        else -> many
+    }
+}
+
 private val URL_REGEX = Regex("""https?://[^\s<>"]+""")
 
 /**
@@ -422,64 +443,139 @@ private fun linkified(text: String): AnnotatedString {
 }
 
 @Composable
-private fun NoteEditorDialog(
+private fun NoteViewerScreen(
+    note: NoteItem,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircleAction(
+                icon = Icons.Rounded.ArrowBack,
+                contentDescription = "Назад",
+                onClick = onBack,
+            )
+            Spacer(Modifier.weight(1f))
+            CircleAction(
+                icon = Icons.Rounded.Edit,
+                contentDescription = "Редактировать",
+                onClick = onEdit,
+            )
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 32.dp),
+        ) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                note.title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.5).sp,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (note.subjectName.isNotBlank()) {
+                    SmallPill(note.subjectName)
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    DateTools.humanDateTime(note.updatedAt),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            if (note.body.isNotBlank()) {
+                SelectionContainer {
+                    Text(
+                        text = linkified(note.body),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            } else {
+                Text(
+                    "Текста нет",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteEditorScreen(
     note: NoteItem?,
     kind: Int,
-    onDismiss: () -> Unit,
+    onBack: () -> Unit,
     onSave: (String, String) -> Unit,
 ) {
     var title by remember(note?.id) { mutableStateOf(note?.title.orEmpty()) }
     var body by remember(note?.id) { mutableStateOf(note?.body.orEmpty()) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (note == null) "Новая запись" else "Редактирование") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("Заголовок") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = body,
-                    onValueChange = { body = it },
-                    label = { Text(if (kind == 1) "Что сделать" else "Текст") },
-                    minLines = 5,
-                    maxLines = 10,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (URL_REGEX.containsMatchIn(body)) {
-                    Text(
-                        "Ссылки в записи",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = linkified(body),
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Text(
-                    when (kind) {
-                        1 -> "Список дел хранится только на устройстве."
-                        2 -> "Идеи и инсайты — чтобы не забыть."
-                        else -> "Заметка сохранится в локальной базе."
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .imePadding(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircleAction(
+                icon = Icons.Rounded.ArrowBack,
+                contentDescription = "Назад",
+                onClick = onBack,
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                if (note == null) "Новая запись" else "Редактирование",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
             TextButton(
-                onClick = { onSave(title.ifBlank { "Без названия" }, body) },
-            ) { Text("Сохранить") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
-    )
+                onClick = { onSave(title.trim().ifBlank { "Без названия" }, body) },
+            ) { Text("Готово") }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Заголовок") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = body,
+                onValueChange = { body = it },
+                label = { Text(if (kind == 1) "Что сделать" else "Текст") },
+                minLines = 10,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }

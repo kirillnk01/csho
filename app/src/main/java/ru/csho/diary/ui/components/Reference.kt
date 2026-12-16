@@ -65,7 +65,7 @@ fun Modifier.pressScale(
     val scale by animateFloatAsState(
         targetValue = if (pressed && !disabled) pressedScale else 1f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
+            dampingRatio = Spring.DampingRatioLowBouncy,
             stiffness = Spring.StiffnessMediumLow,
         ),
         label = "pressScale",
@@ -401,6 +401,7 @@ private fun NavPanelButton(
     )
     val itemHeight = if (withLabel) 68.dp else 58.dp
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
 
     Box(
         modifier = Modifier
@@ -415,7 +416,12 @@ private fun NavPanelButton(
                 role = Role.Tab,
                 interactionSource = interaction,
                 indication = LocalIndication.current,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(
+                        androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove,
+                    )
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {

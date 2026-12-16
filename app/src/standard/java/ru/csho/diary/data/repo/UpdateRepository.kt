@@ -17,25 +17,6 @@ import ru.csho.diary.BuildConfig
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-/** Описание доступного релиза GitHub. */
-data class UpdateInfo(
-    val tag: String,
-    val version: String,
-    val notes: String,
-    val apkUrl: String,
-    val apkName: String,
-    val sizeBytes: Long,
-    val publishedAt: String,
-    val pageUrl: String,
-) {
-    val sizeLabel: String
-        get() = when {
-            sizeBytes <= 0L -> ""
-            sizeBytes >= 1024L * 1024L -> "%.1f МБ".format(sizeBytes / (1024.0 * 1024.0))
-            else -> "%d КБ".format(sizeBytes / 1024L)
-        }
-}
-
 /**
  * Проверка и скачивание обновлений из GitHub Releases.
  *

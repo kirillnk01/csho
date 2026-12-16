@@ -9,7 +9,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.ui.graphics.vector.ImageVector
 import ru.csho.diary.domain.model.AppSettings
 
@@ -25,7 +25,7 @@ enum class DashboardCardType(
     NEXT_LESSON(
         id = "next_lesson",
         title = "Следующий урок",
-        description = "Ближайший урок, кабинет, учитель и домашнее задание",
+        description = "Ближайший урок, учитель и домашнее задание",
         icon = Icons.Rounded.PlayArrow,
     ),
     STATS(
@@ -60,14 +60,14 @@ enum class DashboardCardType(
     ),
     HOLIDAY(
         id = "holiday",
-        title = "Баннер каникул",
-        description = "Сколько дней осталось до отдыха и плашка «Ура, каникулы!»",
-        icon = Icons.Rounded.WbSunny,
+        title = "Каникулы",
+        description = "Даты каникул, дней до отдыха и прогресс",
+        icon = Icons.Rounded.CalendarMonth,
     ),
     PINNED(
         id = "pinned",
         title = "Закреплённые уроки",
-        description = "Предметы, закреплённые в дневнике: время, кабинет и домашка",
+        description = "Предметы, закреплённые в дневнике: время и домашка",
         icon = Icons.Rounded.PushPin,
     ),
     TRACKED(

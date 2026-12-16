@@ -59,6 +59,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Warning
@@ -82,8 +83,8 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import ru.csho.diary.core.Notifications
 import ru.csho.diary.domain.model.Grade
 import ru.csho.diary.ui.components.ActionPill
+import ru.csho.diary.data.repo.AppUpdater
 import ru.csho.diary.ui.components.UpdateCard
-import ru.csho.diary.ui.components.UpdateController
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -144,7 +145,7 @@ fun MoreScreen(
     decoy: Boolean,
     onExitDecoy: () -> Unit,
     onProfiles: () -> Unit,
-    updater: UpdateController,
+    updater: AppUpdater,
 ) {
     val account by vm.activeAccount.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -279,6 +280,14 @@ fun MoreScreen(
                 )
                 SettingDivider()
                 SettingsRow(
+                    icon = Icons.Rounded.Insights,
+                    title = "Итоги четверти, года, триместра",
+                    subtitle = "Сводка, посещаемость и табель",
+                    onClick = { navigate("tabel") },
+                    grouped = true,
+                )
+                SettingDivider()
+                SettingsRow(
                     icon = Icons.Rounded.Widgets,
                     title = "Главный экран",
                     subtitle = "Виджеты, порядок и видимость",
@@ -337,18 +346,28 @@ fun MoreScreen(
                     onClick = { navigate("demo") },
                     grouped = true,
                 )
+                SettingDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.Info,
+                    title = "Политика конфиденциальности",
+                    subtitle = "Как хранятся и защищаются данные",
+                    onClick = { navigate("privacy") },
+                    grouped = true,
+                )
             }
 
             Spacer(Modifier.height(Spacing.s))
-            UpdateCard(
-                controller = updater,
-                autoCheck = settings.autoUpdateCheck,
-                onAutoCheckChange = { value ->
-                    vm.update { it.setAutoUpdateCheck(value) }
-                    if (value) updater.check(auto = false)
-                },
-                modifier = Modifier.padding(horizontal = Spacing.screen),
-            )
+            if (BuildConfig.SHOW_UPDATE_CARD) {
+                UpdateCard(
+                    controller = updater,
+                    autoCheck = settings.autoUpdateCheck,
+                    onAutoCheckChange = { value ->
+                        vm.update { it.setAutoUpdateCheck(value) }
+                        if (value) updater.check(auto = false)
+                    },
+                    modifier = Modifier.padding(horizontal = Spacing.screen),
+                )
+            }
 
             if (counts.isNotEmpty()) {
                 SectionHeader(title = "В памяти устройства")
@@ -370,7 +389,15 @@ fun MoreScreen(
 
             Spacer(Modifier.height(Spacing.xl))
             Text(
-                "ЦШО • дневник • ${BuildConfig.VERSION_NAME}",
+                "Орбита • дневник • ${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.screen),
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                "Неофициальный клиент для работы с электронным дневником ЦШО (edu.orb.ru). " +
+                    "Не связан с оператором системы.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = Spacing.screen),
@@ -750,7 +777,7 @@ fun SettingsScreen(
     vm: AppViewModel,
     navigate: (String) -> Unit,
     navigateBack: () -> Unit,
-    updater: UpdateController,
+    updater: AppUpdater,
 ) {
     val settings by vm.settings.collectAsStateWithLifecycle()
 
@@ -763,7 +790,32 @@ fun SettingsScreen(
     ) {
         ScreenTopBar("Настройки", navigateBack)
         SettingsHeader("Всё под контролем", "Настройте внешний вид, приватность и напоминания.")
+        if (settings.demoMode) {
+            AppCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                container = MaterialTheme.colorScheme.tertiaryContainer,
+            ) {
+                Text(
+                    "Демо-режим",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+                Text(
+                    "Показаны демонстрационные данные. Реальный аккаунт не затронут.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f),
+                )
+            }
+        }
         SettingsRow(Icons.Rounded.Palette, "Оформление", "Тема, цвет, шрифт, обои") { navigate("appearance") }
+        SettingsRow(
+            Icons.Rounded.Insights,
+            "Итоги четверти, года, триместра",
+            "Сводка, посещаемость и табель",
+        ) { navigate("tabel") }
         SettingsRow(Icons.Rounded.Widgets, "Главный экран", "Виджеты, порядок и видимость") {
             navigate("dashboard_settings")
         }
@@ -781,16 +833,23 @@ fun SettingsScreen(
         SettingsRow(Icons.Rounded.Storage, "Данные и кэш", "Очистка, бэкапы, диагностика") {
             navigate("data")
         }
+        SettingsRow(
+            Icons.Rounded.Info,
+            "Политика конфиденциальности",
+            "Как хранятся и защищаются данные",
+        ) { navigate("privacy") }
         Spacer(Modifier.height(8.dp))
-        UpdateCard(
-            controller = updater,
-            autoCheck = settings.autoUpdateCheck,
-            onAutoCheckChange = { value ->
-                vm.update { it.setAutoUpdateCheck(value) }
-                if (value) updater.check(auto = false)
-            },
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
+        if (BuildConfig.SHOW_UPDATE_CARD) {
+            UpdateCard(
+                controller = updater,
+                autoCheck = settings.autoUpdateCheck,
+                onAutoCheckChange = { value ->
+                    vm.update { it.setAutoUpdateCheck(value) }
+                    if (value) updater.check(auto = false)
+                },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
         Spacer(Modifier.height(12.dp))
         AppCard(
             modifier = Modifier
@@ -810,6 +869,26 @@ fun SettingsScreen(
                     "Без интернета всё продолжает работать.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+            )
+        }
+        Spacer(Modifier.height(Spacing.s))
+        AppCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(
+                "О приложении",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "«Орбита» — неофициальный клиент для работы с электронным дневником ЦШО (edu.orb.ru). " +
+                    "Приложение не связано с оператором системы и не является официальным клиентом. " +
+                    "Данные хранятся локально; идентификаторы аккаунта шифруются через Android Keystore.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.height(28.dp))
@@ -1379,14 +1458,43 @@ fun NotificationsSettingsScreen(vm: AppViewModel, navigateBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .statusBarsPadding()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState()),
     ) {
         ScreenTopBar("Уведомления", navigateBack)
         SettingsHeader("Напоминания", "Всё работает локально, без серверных пушей.")
 
+        ToggleRow(
+            "Уведомления об оценках",
+            "Новые, исправленные и убранные оценки",
+            settings.notificationsEnabled,
+            { value -> vm.update { it.setNotificationsEnabled(value) } },
+            Icons.Rounded.Notifications,
+        )
         SectionHeader(title = "Время показа оценок")
+        Text(
+            "С какого часа показывать уведомления об оценках.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(7, 8, 9, 10, 12, 14, 16, 18, 20).forEach { hour ->
+                FilterChip(
+                    selected = settings.gradeNotifyHour == hour,
+                    onClick = { vm.update { it.setGradeNotifyTime(hour, 0) } },
+                    label = { Text(String.format("%02d:00", hour)) },
+                )
+            }
+        }
+        SectionHeader(title = "Время жизни")
         Text(
             "Сколько держать уведомление об оценке в шторке.",
             style = MaterialTheme.typography.bodySmall,
@@ -1535,40 +1643,42 @@ fun NotificationsSettingsScreen(vm: AppViewModel, navigateBack: () -> Unit) {
             { value -> vm.update { it.setSmartTraffic(value) } },
         )
 
-        Spacer(Modifier.height(12.dp))
-        AppCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-        ) {
-            Text(
-                "Системные разрешения",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Если уведомления не приходят, проверьте разрешение и отключение оптимизации батареи.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
-            )
-            Spacer(Modifier.height(8.dp))
-            PillButton(
-                onClick = {
-                    runCatching {
-                        context.startActivity(
-                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
-                    }.onFailure { message = "Не удалось открыть настройки" }
-                },
-            ) { Text("Открыть настройки уведомлений") }
-            if (message != null) {
+        if (BuildConfig.SHOW_NOTIFICATION_BANNER) {
+            Spacer(Modifier.height(12.dp))
+            AppCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                container = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+            ) {
+                Text(
+                    "Системные разрешения",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
                 Spacer(Modifier.height(4.dp))
-                Text(message.orEmpty(), style = MaterialTheme.typography.labelSmall)
+                Text(
+                    "Если уведомления не приходят, проверьте разрешение и отключение оптимизации батареи.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                )
+                Spacer(Modifier.height(8.dp))
+                PillButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }.onFailure { message = "Не удалось открыть настройки" }
+                    },
+                ) { Text("Открыть настройки уведомлений") }
+                if (message != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(message.orEmpty(), style = MaterialTheme.typography.labelSmall)
+                }
             }
         }
         Spacer(Modifier.height(28.dp))
@@ -1580,7 +1690,9 @@ fun DataScreen(vm: AppViewModel, more: MoreViewModel, navigate: (String) -> Unit
     val settings by vm.settings.collectAsStateWithLifecycle()
     val counts by more.counts.collectAsStateWithLifecycle()
     val sync by vm.syncState.collectAsStateWithLifecycle()
+    val account by vm.activeAccount.collectAsStateWithLifecycle()
     var confirmClear by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { more.loadCounts() }
@@ -1667,6 +1779,36 @@ fun DataScreen(vm: AppViewModel, more: MoreViewModel, navigate: (String) -> Unit
             Text("Обновить данные сейчас")
         }
 
+        if (account != null) {
+            SectionHeader(title = "Аккаунт")
+            AppCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                container = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+            ) {
+                Text(
+                    "Удалить профиль и все данные",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Будут удалены профиль, оценки, расписание, заметки, архив и служебные записи " +
+                        "этого аккаунта на устройстве. Действие нельзя отменить.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
+                )
+                Spacer(Modifier.height(10.dp))
+                PillButton(onClick = { confirmDelete = true }) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Удалить профиль и все данные")
+                }
+            }
+        }
+
         SectionHeader(title = "Служебное")
         ToggleRow(
             "Скрывать предметы в статистике",
@@ -1689,6 +1831,27 @@ fun DataScreen(vm: AppViewModel, more: MoreViewModel, navigate: (String) -> Unit
                 }) { Text("Очистить") }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Отмена") } },
+        )
+    }
+
+    if (confirmDelete && account != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            icon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null) },
+            title = { Text("Удалить профиль?") },
+            text = {
+                Text(
+                    "Профиль «${account?.name.orEmpty()}» и все связанные данные будут удалены " +
+                        "с этого устройства без возможности восстановления.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    account?.let { vm.deleteAccount(it.guid) }
+                }) { Text("Удалить") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Отмена") } },
         )
     }
 }

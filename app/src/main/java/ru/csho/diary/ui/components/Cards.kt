@@ -46,13 +46,86 @@ fun GradeBadge(
     isNew: Boolean = false,
     compact: Boolean = true,
     stateKey: Any? = null,
+    strikethrough: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) = GradePill(
     value = value,
     modifier = modifier,
     isNew = isNew,
     compact = compact,
     stateKey = stateKey,
+    strikethrough = strikethrough,
+    onClick = onClick,
 )
+
+/**
+ * Плашка оценки с историей: исправленная показывается как ~~2~~ → 3,
+ * удалённая — зачёркнутой с бейджем «Убрана».
+ */
+@Composable
+fun GradeChangeBadge(
+    grade: Grade,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
+    if (grade.isDeleted) {
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            GradeBadge(
+                value = grade.value,
+                compact = compact,
+                stateKey = grade.id,
+                strikethrough = true,
+                isNew = grade.isNew,
+                onClick = onClick,
+            )
+            SmallPill(
+                text = "Убрана",
+                color = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+        }
+    } else if (grade.previousValue != null) {
+        Row(
+            modifier = modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                grade.previousValue.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough,
+            )
+            Text(
+                "→",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            GradeBadge(
+                value = grade.value,
+                compact = compact,
+                stateKey = grade.id,
+                isNew = grade.isNew,
+                onClick = onClick,
+            )
+        }
+    } else {
+        GradeBadge(
+            value = grade.value,
+            modifier = modifier,
+            compact = compact,
+            isNew = grade.isNew,
+            stateKey = grade.id,
+            onClick = onClick,
+        )
+    }
+}
 
 @Composable
 fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) =
@@ -89,6 +162,7 @@ fun HomeworkSection(
     text: String,
     modifier: Modifier = Modifier,
     muted: Boolean = false,
+    bold: Boolean = false,
     maxLines: Int = 3,
 ) {
     if (text.isBlank()) return
@@ -101,16 +175,18 @@ fun HomeworkSection(
         Text(
             title,
             style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
             color = if (muted) {
                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
             } else {
                 MaterialTheme.colorScheme.primary
             },
         )
-        Spacer(Modifier.height(1.dp))
+        Spacer(Modifier.height(2.dp))
         Text(
             text,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             color = color,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
@@ -175,7 +251,7 @@ fun LessonCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (lesson.cabinet.isNotBlank() || lesson.teacher.isNotBlank()) {
+                if (lesson.teacher.isNotBlank()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Rounded.School,
@@ -185,9 +261,7 @@ fun LessonCard(
                         )
                         Spacer(Modifier.width(Spacing.xs))
                         Text(
-                            listOf(lesson.cabinet, lesson.teacher)
-                                .filter { it.isNotBlank() }
-                                .joinToString(" • "),
+                            lesson.teacher,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -215,9 +289,9 @@ fun LessonCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     today?.let {
-                        HomeworkSection("Домашнее задание на сегодня", it, muted = true)
+                        HomeworkSection("Домашнее задание на сегодня", it, bold = true)
                     }
-                    HomeworkSection("Домашнее задание на следующий урок", next, muted = true)
+                    HomeworkSection("Домашнее задание на следующий урок", next)
                 }
             }
         }
@@ -235,6 +309,7 @@ fun SubjectCard(
     periodLabel: String = "",
     pinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
+    onGradeClick: ((Grade) -> Unit)? = null,
 ) {
     AppCard(
         modifier = modifier
@@ -336,11 +411,10 @@ fun SubjectCard(
             ) {
                 itemsIndexed(grades) { _, grade ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        GradeBadge(
-                            grade.value,
-                            isNew = grade.isNew,
+                        GradeChangeBadge(
+                            grade = grade,
                             compact = false,
-                            stateKey = grade.id,
+                            onClick = onGradeClick?.let { click -> { click(grade) } },
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(

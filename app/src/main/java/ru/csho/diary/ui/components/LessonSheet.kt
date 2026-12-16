@@ -68,7 +68,6 @@ fun LessonDetailSheet(
                     Text(
                         listOfNotNull(
                             lesson.timeRange.takeIf { it.isNotBlank() },
-                            lesson.cabinet.takeIf { it.isNotBlank() },
                             lesson.teacher.takeIf { it.isNotBlank() },
                         ).joinToString(" • "),
                         style = MaterialTheme.typography.bodySmall,
@@ -90,7 +89,7 @@ fun LessonDetailSheet(
                 HomeworkSection(
                     "Домашнее задание на сегодня",
                     lesson.previousHomework,
-                    muted = true,
+                    bold = true,
                     maxLines = Int.MAX_VALUE,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -128,22 +127,28 @@ fun LessonDetailSheet(
             }
 
             Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Rounded.EditNote,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.width(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Заметка к уроку",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("Заметка к уроку") },
                 placeholder = { Text("Что уточнить, что принести…") },
                 modifier = Modifier.fillMaxWidth(),
-                minLines = 2,
-                leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null) },
-            )
-            Spacer(Modifier.height(6.dp))
-            OutlinedTextField(
-                value = photo,
-                onValueChange = { photo = it },
-                label = { Text("Ссылка на фото/файл (необязательно)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                minLines = 3,
+                shape = RoundedCornerShape(20.dp),
             )
             Spacer(Modifier.height(14.dp))
             Button(
@@ -156,7 +161,7 @@ fun LessonDetailSheet(
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Сохранить")
+                Text("Сохранить заметку")
             }
             if (lesson.controlWork) {
                 Spacer(Modifier.height(12.dp))

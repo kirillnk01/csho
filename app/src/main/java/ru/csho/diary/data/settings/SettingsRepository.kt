@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.csho.diary.core.AppConfig
 import ru.csho.diary.core.PinManager
+import ru.csho.diary.data.local.AccountCrypto
 import ru.csho.diary.domain.model.AppSettings
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = AppConfig.SETTINGS_NAME)
@@ -73,15 +74,22 @@ class SettingsRepository(private val context: Context) {
         val gradeNotificationTimeout = intPreferencesKey("grade_notification_timeout")
         val autoUpdateCheck = booleanPreferencesKey("auto_update_check")
         val showPeriodAverages = booleanPreferencesKey("show_period_averages")
+        val notificationsEnabled = booleanPreferencesKey("notifications_enabled")
+        val gradeNotifyHour = intPreferencesKey("grade_notify_hour")
+        val gradeNotifyMinute = intPreferencesKey("grade_notify_minute")
+        val resultsNotified = stringPreferencesKey("results_notified")
 
         // Демо-режим: отдельные ключи, реальная сессия не затрагивается.
         val demoMode = booleanPreferencesKey("demo_mode")
         val demoPrevActive = stringPreferencesKey("demo_prev_active_guid")
         val demoSeededAt = longPreferencesKey("demo_seeded_at")
-        val demoGuid = stringPreferencesKey("demo_guid")
-        val demoApikey = stringPreferencesKey("demo_apikey")
-        val demoSid = stringPreferencesKey("demo_sid")
-        val demoSessionId = stringPreferencesKey("demo_session_id")
+
+        // Устаревшие ключи: в старых версиях здесь открыто лежали демо-токены.
+        // Оставлены только для очистки при обновлении/выходе из демо.
+        val legacyDemoGuid = stringPreferencesKey("demo_guid")
+        val legacyDemoApikey = stringPreferencesKey("demo_apikey")
+        val legacyDemoSid = stringPreferencesKey("demo_sid")
+        val legacyDemoSessionId = stringPreferencesKey("demo_session_id")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -137,6 +145,9 @@ class SettingsRepository(private val context: Context) {
             gradeNotificationTimeoutSec = prefs[Keys.gradeNotificationTimeout] ?: 30,
             autoUpdateCheck = prefs[Keys.autoUpdateCheck] ?: true,
             showPeriodAverages = prefs[Keys.showPeriodAverages] ?: true,
+            notificationsEnabled = prefs[Keys.notificationsEnabled] ?: true,
+            gradeNotifyHour = prefs[Keys.gradeNotifyHour] ?: 8,
+            gradeNotifyMinute = prefs[Keys.gradeNotifyMinute] ?: 0,
             demoMode = prefs[Keys.demoMode] ?: false,
             demoSeededAt = prefs[Keys.demoSeededAt] ?: 0L,
         )
@@ -233,32 +244,76 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutoUpdateCheck(value: Boolean) = edit { it[Keys.autoUpdateCheck] = value }
 
+    suspend fun setNotificationsEnabled(value: Boolean) = edit { it[Keys.notificationsEnabled] = value }
+
+    suspend fun setGradeNotifyTime(hour: Int, minute: Int) = edit {
+        it[Keys.gradeNotifyHour] = hour.coerceIn(0, 23)
+        it[Keys.gradeNotifyMinute] = minute.coerceIn(0, 59)
+    }
+
+    /** Прислали ли уже уведомление «Итоги четверти» по этому аккаунту и периоду. */
+    suspend fun resultsNotified(accountId: String, periodGuid: String): Boolean {
+        val prefs = context.dataStore.data.first()
+        val key = "$accountId|$periodGuid"
+        return prefs[Keys.resultsNotified].orEmpty().split(',').any { it.trim() == key }
+    }
+
+    suspend fun markResultsNotified(accountId: String, periodGuid: String) = edit { prefs ->
+        val key = "$accountId|$periodGuid"
+        val saved = prefs[Keys.resultsNotified].orEmpty()
+            .split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it != key }
+            .toMutableList()
+        saved.add(key)
+        prefs[Keys.resultsNotified] = saved.takeLast(40).joinToString(",")
+    }
+
     // --- Демо-режим ---------------------------------------------------------
 
     suspend fun setDemoMode(value: Boolean) = edit { it[Keys.demoMode] = value }
 
-    suspend fun setDemoSession(prevActiveGuid: String, guid: String, apikey: String, sid: String, sessionId: String) =
-        edit {
-            it[Keys.demoPrevActive] = prevActiveGuid
-            it[Keys.demoGuid] = guid
-            it[Keys.demoApikey] = apikey
-            it[Keys.demoSid] = sid
-            it[Keys.demoSessionId] = sessionId
-            it[Keys.demoSeededAt] = System.currentTimeMillis()
+    suspend fun setDemoSession(prevActiveGuid: String) = edit {
+        if (prevActiveGuid.isBlank()) {
+            it.remove(Keys.demoPrevActive)
+        } else {
+            it[Keys.demoPrevActive] = AccountCrypto.encrypt(prevActiveGuid)
         }
+        it.remove(Keys.legacyDemoGuid)
+        it.remove(Keys.legacyDemoApikey)
+        it.remove(Keys.legacyDemoSid)
+        it.remove(Keys.legacyDemoSessionId)
+        it[Keys.demoSeededAt] = System.currentTimeMillis()
+    }
 
     suspend fun demoPrevActiveGuid(): String {
         val prefs = context.dataStore.data.first()
-        return prefs[Keys.demoPrevActive].orEmpty()
+        return AccountCrypto.decrypt(prefs[Keys.demoPrevActive].orEmpty())
     }
 
     suspend fun clearDemoSession() = edit {
         it.remove(Keys.demoPrevActive)
-        it.remove(Keys.demoGuid)
-        it.remove(Keys.demoApikey)
-        it.remove(Keys.demoSid)
-        it.remove(Keys.demoSessionId)
+        it.remove(Keys.legacyDemoGuid)
+        it.remove(Keys.legacyDemoApikey)
+        it.remove(Keys.legacyDemoSid)
+        it.remove(Keys.legacyDemoSessionId)
         it[Keys.demoMode] = false
+    }
+
+    /** Удаляет демо-токены, сохранённые открыто предыдущими версиями. */
+    suspend fun clearLegacyDemoTokens() {
+        val prefs = context.dataStore.data.first()
+        val hasLegacy = prefs[Keys.legacyDemoGuid] != null ||
+            prefs[Keys.legacyDemoApikey] != null ||
+            prefs[Keys.legacyDemoSid] != null ||
+            prefs[Keys.legacyDemoSessionId] != null
+        if (!hasLegacy) return
+        edit {
+            it.remove(Keys.legacyDemoGuid)
+            it.remove(Keys.legacyDemoApikey)
+            it.remove(Keys.legacyDemoSid)
+            it.remove(Keys.legacyDemoSessionId)
+        }
     }
 
     suspend fun setPin(pin: String): Boolean {
@@ -320,7 +375,9 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { edit ->
             values.forEach { (name, raw) ->
                 val key = prefs.asMap().keys.firstOrNull { it.name == name } ?: return@forEach
-                if (key.name.startsWith("pin_") || key.name.startsWith("decoy_pin")) return@forEach
+                if (key.name.startsWith("pin_") || key.name.startsWith("decoy_pin") ||
+                    key.name.startsWith("demo_")
+                ) return@forEach
                 when (key) {
                     Keys.onboarding, Keys.dynamicColor, Keys.amoled, Keys.demoMode, Keys.biometric, Keys.panicEnabled,
                     Keys.shakePanic, Keys.hideBadGrades, Keys.compactSchedule, Keys.remindHomework,
@@ -328,12 +385,14 @@ class SettingsRepository(private val context: Context) {
                     Keys.coachMarksDone, Keys.firstLessonReminder, Keys.backpackEnabled,
                     Keys.showOnlyImportant, Keys.debugUnlocked, Keys.hideSubjectsInStats,
                     Keys.bellCustom, Keys.dashboardConfigured, Keys.autoUpdateCheck,
+                    Keys.notificationsEnabled,
                     -> raw.toBooleanOrNull()?.let { edit[key as Preferences.Key<Boolean>] = it }
 
                     Keys.themeMode, Keys.accentSeed, Keys.fontStyle, Keys.cornerStyle,
                     Keys.navStyle, Keys.wallpaperBlur, Keys.wallpaperDim, Keys.searchEngine,
                     Keys.remindHour, Keys.remindMinute, Keys.firstLessonMinutes,
                     Keys.gradeShape, Keys.periodKind, Keys.gradeNotificationTimeout,
+                    Keys.gradeNotifyHour, Keys.gradeNotifyMinute,
                     -> raw.toIntOrNull()?.let { edit[key as Preferences.Key<Int>] = it }
 
                     Keys.gradeThreshold -> raw.toFloatOrNull()?.let {

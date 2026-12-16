@@ -5,7 +5,9 @@ import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -15,6 +17,8 @@ import ru.csho.diary.core.AppConfig
 import ru.csho.diary.core.DateTools
 import ru.csho.diary.core.FormatTools
 import ru.csho.diary.core.Notifications
+import ru.csho.diary.data.local.toDomain
+import ru.csho.diary.domain.QuarterResults
 import ru.csho.diary.domain.model.HomeworkStatus
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
@@ -43,6 +47,17 @@ object WorkScheduler {
             .build()
         manager.enqueueUniquePeriodicWork(AppConfig.WORK_SCHEDULE, ExistingPeriodicWorkPolicy.UPDATE, schedule)
 
+        val results = PeriodicWorkRequestBuilder<QuarterResultsWorker>(12, TimeUnit.HOURS)
+            .build()
+        manager.enqueueUniquePeriodicWork(AppConfig.WORK_RESULTS, ExistingPeriodicWorkPolicy.UPDATE, results)
+        // Сразу проверяем итоги четверти при запуске: если окно уже открыто,
+        // уведомление придёт без ожидания периодического воркера.
+        manager.enqueueUniqueWork(
+            "${AppConfig.WORK_RESULTS}-now",
+            ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<QuarterResultsWorker>().build(),
+        )
+
         val backup = PeriodicWorkRequestBuilder<BackupWorker>(24, TimeUnit.HOURS)
             .build()
         manager.enqueueUniquePeriodicWork(AppConfig.WORK_BACKUP, ExistingPeriodicWorkPolicy.KEEP, backup)
@@ -68,20 +83,56 @@ class GradesWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val graph = CshoApp.graph ?: return Result.success()
         if (graph.auth.currentBlocking() == null) return Result.success()
         if (!graph.network.isCurrentlyOnline()) return Result.success()
+        val settings = graph.settings.current()
+        if (!settings.notificationsEnabled) return Result.success()
+        val now = LocalTime.now()
+        if (now.hour < settings.gradeNotifyHour ||
+            (now.hour == settings.gradeNotifyHour && now.minute < settings.gradeNotifyMinute)
+        ) {
+            return Result.success()
+        }
         val before = graph.diary.allGrades().first()
+        val beforeById = before.associateBy { it.id }
         val result = graph.diary.syncEverything()
         if (!result.success) return Result.success()
         val after = graph.diary.allGrades().first()
-        val newMarks = after.filter { grade -> grade.isNew && grade.id !in before.map { it.id }.toSet() }
+        val newMarks = after.filter { grade ->
+            val old = beforeById[grade.id]
+            when {
+                old == null -> grade.isNew
+                old.isDeleted != grade.isDeleted -> true
+                old.value != grade.value -> true
+                old.previousValue != grade.previousValue -> true
+                else -> false
+            }
+        }
         if (newMarks.isNotEmpty()) {
             graph.auth.currentBlocking()?.let { account ->
                 graph.settings.markGradesNotified(account.guid, newMarks.last().id)
             }
             // Время жизни — из настроек; уникальный id у каждой оценки, чтобы
             // несколько новых отметок не перезаписывали друг друга.
-            val timeout = graph.settings.current().gradeNotificationTimeoutSec
-            Notifications.notifyGrades(applicationContext, newMarks, timeout)
+            Notifications.notifyGrades(applicationContext, newMarks, settings.gradeNotificationTimeoutSec)
         }
+        return Result.success()
+    }
+}
+
+/**
+ * Уведомление «Итоги четверти готовы» в конце четверти (около 30-го числа).
+ * Приходит один раз за период на аккаунт.
+ */
+class QuarterResultsWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val graph = CshoApp.graph ?: return Result.success()
+        val account = graph.auth.currentBlocking() ?: return Result.success()
+        val settings = graph.settings.current()
+        val periods = graph.db.periodDao().observeAll(account.guid).first().map { it.toDomain() }
+        val info = QuarterResults.current(periods, DateTools.today()) ?: return Result.success()
+        if (graph.settings.resultsNotified(account.guid, info.period.sysGuid)) return Result.success()
+        if (!settings.notificationsEnabled) return Result.success()
+        Notifications.quarterResults(applicationContext, info)
+        graph.settings.markResultsNotified(account.guid, info.period.sysGuid)
         return Result.success()
     }
 }
